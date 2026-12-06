@@ -54,11 +54,11 @@ def _table(rows, cols, labels=None, height=140):
             v = r.get(c)
             txt = fmt(v, 2) if isinstance(v, float) else ("" if v is None else str(v))
             it = QTableWidgetItem(txt)
-            it.setFlags(it.flags() & ~Qt.ItemIsEditable)
+            it.setFlags(it.flags() & ~Qt.ItemFlag.ItemIsEditable)
             if isinstance(v, (int, float)):
-                it.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                it.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             t.setItem(i, j, it)
-    t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+    t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
     t.horizontalHeader().setStretchLastSection(True)
     t.setMinimumHeight(height)
     return t

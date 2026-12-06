@@ -56,7 +56,7 @@ class Journal(QObject):
     def log(self, message, level="info"):
         t = datetime.datetime.now().strftime("%H:%M:%S")
         self.entries.append((t, level, message))
-        qlevel = {"info": Qgis.Info, "succes": Qgis.Success, "attention": Qgis.Warning, "erreur": Qgis.Critical}.get(level, Qgis.Info)
+        qlevel = {"info": Qgis.MessageLevel.Info, "succes": Qgis.MessageLevel.Success, "attention": Qgis.MessageLevel.Warning, "erreur": Qgis.MessageLevel.Critical}.get(level, Qgis.MessageLevel.Info)
         QgsMessageLog.logMessage(message, TAG, qlevel)
         self.entry_added.emit(t, level, message)
 
@@ -118,7 +118,7 @@ def title_label(text, size=13):
 def info_label(text, warning=False):
     lab = QLabel(text)
     lab.setWordWrap(True)
-    lab.setTextFormat(Qt.RichText)
+    lab.setTextFormat(Qt.TextFormat.RichText)
     lab.setOpenExternalLinks(True)
     if warning:
         lab.setStyleSheet("background:#fff3cd;color:#5c4400;border-left:4px solid #e0a800;padding:6px;")
@@ -133,7 +133,7 @@ class ToolCard(QFrame):
     def __init__(self, alg, on_open, parent=None):
         super().__init__(parent)
         self.alg = alg
-        self.setFrameShape(QFrame.StyledPanel)
+        self.setFrameShape(QFrame.Shape.StyledPanel)
         self.setObjectName("toolcard")
         self.setStyleSheet("QFrame#toolcard{border:1px solid palette(mid);border-radius:6px;}"
                            "QFrame#toolcard:hover{border:1px solid " + ACCENT + ";}")
@@ -152,8 +152,8 @@ class ToolCard(QFrame):
         btn.setIcon(QgsApplication.getThemeIcon("/processingAlgorithm.svg"))
         btn.setToolTip(alg.shortHelpString())
         btn.clicked.connect(lambda: on_open(alg.id()))
-        btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
-        lay.addWidget(btn, 0, Qt.AlignVCenter)
+        btn.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        lay.addWidget(btn, 0, Qt.AlignmentFlag.AlignVCenter)
         self.button = btn
 
 

@@ -89,9 +89,9 @@ class ToolsPage(QWidget):
                 t.insertRow(r)
                 for c, v in enumerate(row):
                     it = QTableWidgetItem(v)
-                    it.setFlags(it.flags() & ~Qt.ItemIsEditable)
+                    it.setFlags(it.flags() & ~Qt.ItemFlag.ItemIsEditable)
                     t.setItem(r, c, it)
-            t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+            t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
             t.horizontalHeader().setStretchLastSection(True)
             t.setMinimumHeight(200)
             self.lay.addWidget(t)
@@ -113,9 +113,9 @@ class ToolsPage(QWidget):
             for i, r in enumerate(rows):
                 for c, v in enumerate(r):
                     it = QTableWidgetItem(str(v))
-                    it.setFlags(it.flags() & ~Qt.ItemIsEditable)
+                    it.setFlags(it.flags() & ~Qt.ItemFlag.ItemIsEditable)
                     t.setItem(i, c, it)
-            t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+            t.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
             t.horizontalHeader().setStretchLastSection(True)
             t.setMinimumHeight(260)
             self.lay.addWidget(t)

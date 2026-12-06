@@ -79,7 +79,7 @@ class CarbonMapPlugin:
             from .gui.dock import CarbonMapDock
 
             self.dock = CarbonMapDock(self.iface, self.iface.mainWindow())
-            self.iface.addDockWidget(Qt.RightDockWidgetArea, self.dock)
+            self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
             self.dock.visibilityChanged.connect(self.action.setChecked)
         return self.dock
 

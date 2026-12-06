@@ -48,9 +48,9 @@ class SettingsPage(QWidget):
             for j, val in enumerate((e["label"], str(e["ratio"]), e["source"], e.get("statut", ""))):
                 it = QTableWidgetItem(val)
                 if j != 1:
-                    it.setFlags(it.flags() & ~Qt.ItemIsEditable)
+                    it.setFlags(it.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 self.tbl.setItem(i, j, it)
-        self.tbl.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.tbl.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.tbl.horizontalHeader().setStretchLastSection(True)
         self.tbl.setMinimumHeight(200)
         v.addWidget(self.tbl)

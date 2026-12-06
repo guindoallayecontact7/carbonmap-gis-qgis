@@ -161,7 +161,7 @@ def html_to_pdf(html, path):
 
         writer.setPageMargins(QMarginsF(15, 15, 15, 15), QPageLayout.Millimeter)
     except Exception as exc:  # noqa: BLE001 - marges par défaut de Qt si l'API diffère
-        QgsMessageLog.logMessage("Marges PDF non appliquées : {}".format(exc), "CARBONMAP GIS", Qgis.Warning)
+        QgsMessageLog.logMessage("Marges PDF non appliquées : {}".format(exc), "CARBONMAP GIS", Qgis.MessageLevel.Warning)
     doc.setPageSize(QSizeF(writer.width(), writer.height()))
     doc.print_(writer)
     return path

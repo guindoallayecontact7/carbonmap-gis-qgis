@@ -2,7 +2,7 @@
 
 Extension QGIS pour cartographier, estimer et suivre le carbone forestier des projets de foresterie, de restauration, d'agroforesterie et de protection des forêts. Elle s'adresse aux ONG, bureaux d'études et institutions qui travaillent sur ces projets, en Afrique en particulier.
 
-Version 0.1.0, expérimentale. Interface en français.
+Version 0.1.1, expérimentale. Interface en français.
 
 > Les résultats de CARBONMAP GIS sont des estimations. Ils ne constituent pas des crédits carbone certifiés. Une certification exige une méthodologie approuvée (Verra VCS, Gold Standard, Plan Vivo, Article 6, etc.), un audit par un organisme accrédité et l'enregistrement dans un registre.
 
@@ -28,7 +28,7 @@ Chaque traitement écrit ses sorties (GeoTIFF, GeoPackage, CSV, XLSX, HTML ou PD
 QGIS 3.34 ou plus récent (testé sous QGIS 3.44.15, Windows).
 
 1. Dans QGIS : Extensions > Installer/Gérer les extensions > Installer depuis un ZIP.
-2. Choisir `dist/carbonmap_gis-0.1.0.zip`, puis Installer.
+2. Choisir `dist/carbonmap_gis-0.1.1.zip`, puis Installer.
 3. Activer « CARBONMAP GIS » si ce n'est pas fait. Le bouton CO2 apparaît dans la barre d'outils.
 
 Installation manuelle : copier le dossier `carbonmap_gis` dans le dossier `python/plugins` du profil QGIS (Paramètres > Profils utilisateurs > Ouvrir le dossier du profil actif), puis redémarrer QGIS.
