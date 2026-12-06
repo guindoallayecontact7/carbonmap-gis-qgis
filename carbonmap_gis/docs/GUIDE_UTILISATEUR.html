@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>CARBONMAP GIS : guide utilisateur</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:900px;margin:2em auto;padding:0 1em;line-height:1.5;color:#222}
+h1,h2{color:#1b5e20}h2{border-bottom:1px solid #c8e6c9;padding-bottom:.2em;margin-top:1.6em}
+table{border-collapse:collapse;margin:.8em 0}th,td{border:1px solid #bbb;padding:.3em .6em;vertical-align:top}th{background:#e8f5e9}
+code{background:#f3f3f3;padding:0 .2em}</style></head><body>
+<h1>CARBONMAP GIS : guide utilisateur</h1>
+<p>Version 0.1.0 (décembre 2026)</p>
+<h2>1. Avant de commencer</h2>
+<p>CARBONMAP GIS produit des estimations géospatiales de biomasse, de carbone et de CO2e. Ces estimations aident à concevoir un projet, à le suivre et à préparer un dossier. Elles ne sont pas des crédits carbone : un crédit n'existe qu'après validation, vérification par un organisme accrédité et émission par un registre, selon une méthodologie approuvée. Les rapports produits par l'extension le rappellent.</p>
+<p>Trois règles évitent la plupart des erreurs :</p>
+<ul>
+<li>travailler dans un système de coordonnées projeté en mètres (UTM de la zone) ; l'extension calcule les surfaces correctement en coordonnées géographiques, mais les distances et les unités minimales de cartographie sont plus simples à régler en mètres ;</li>
+<li>aligner tous les rasters d'une analyse sur la même grille (module 1, « Aligner un raster ») ;</li>
+<li>garder séparées les mesures de terrain et les estimations satellitaires : les premières servent à calibrer et à valider les secondes.</li>
+</ul>
+<h3>Ouvrir le panneau</h3>
+<p>Bouton CO2 de la barre d'outils, ou Extensions &gt; CARBONMAP GIS. Le panneau s'ouvre à droite avec une liste de pages : Tableau de bord, modules 1 à 8, Paramètres, Journal. Chaque module présente ses outils sous forme de fiches ; le bouton « Ouvrir » d'une fiche lance la fenêtre Processing de l'outil. Les mêmes outils sont dans la boîte à outils Processing, groupe « CARBONMAP GIS ».</p>
+<h3>Charger les données d'exemple</h3>
+<p>Module 1 &gt; « Charger les données d'exemple ». Le jeu est synthétique (300 × 300 pixels de 20 m, EPSG:32630). Il contient trois zones de changement fabriquées : une déforestation, une dégradation et un reboisement entre 2018 et 2024. On peut refaire toute la démarche ci-dessous avec ces fichiers.</p>
+<h2>2. Démarche type</h2>
+<table>
+<thead>
+<tr>
+<th>Étape</th>
+<th>Module</th>
+<th>Outil</th>
+<th>Sortie principale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>5 Projets</td>
+<td>Nouveau projet, périmètre</td>
+<td>fiche projet JSON</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1 Données</td>
+<td>Contrôle qualité, puis alignement</td>
+<td>rapport HTML, rasters alignés</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2 Suivi forestier</td>
+<td>Indices de végétation</td>
+<td>NDVI, EVI, SAVI…</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2 Suivi forestier</td>
+<td>Carte forêt / non-forêt, puis détection des changements</td>
+<td>carte des changements, tableau des surfaces</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3 Stocks</td>
+<td>Biomasse des placettes d'inventaire</td>
+<td>biomasse et carbone par placette</td>
+</tr>
+<tr>
+<td>6</td>
+<td>7 GeoAI ou 3 Stocks</td>
+<td>Carte de biomasse calibrée, ou biomasse par classe</td>
+<td>carte AGB (t/ha)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>3 Stocks</td>
+<td>Stock de carbone et CO2e</td>
+<td>cartes C et CO2e, incertitude</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4 Potentiel</td>
+<td>Variation de stock, émissions, potentiel, priorités, risques</td>
+<td>cartes en 5 niveaux</td>
+</tr>
+<tr>
+<td>9</td>
+<td>6 MRV</td>
+<td>Statistiques par zone, mesure de suivi, réductions d'émissions</td>
+<td>tableaux, indicateurs</td>
+</tr>
+<tr>
+<td>10</td>
+<td>8 Rapports</td>
+<td>Carte professionnelle, rapport de suivi</td>
+<td>PDF, PNG, HTML, XLSX</td>
+</tr>
+</tbody>
+</table>
+<p>Le tableau de bord rappelle cette démarche avec un bouton par étape.</p>
+<h2>3. Module 1 : données</h2>
+<p><strong>Contrôle qualité.</strong> Vérifie pour chaque couche le système de coordonnées, la taille, le type, la valeur nodata et la part de pixels vides (alerte au-delà de 30 % par défaut). On peut indiquer une plage attendue (par exemple <code>-1,1</code> pour un NDVI) : les valeurs hors plage sont signalées. Les anomalies sont listées dans un tableau CSV.</p>
+<p><strong>Téléchargements (en ligne).</strong> Trois connecteurs découpent la donnée sur l'emprise choisie :</p>
+<ul>
+<li>Sentinel-2 L2A ou Landsat 8/9 C2 L2 par le catalogue STAC Earth Search ; l'outil choisit la scène la moins nuageuse dans la période demandée et indique dans le journal le capteur à sélectionner ensuite ;</li>
+<li>ESA WorldCover 10 m, années 2020 et 2021 ;</li>
+<li>Hansen Global Forest Change : couvert arboré 2000, année de perte, gain ou masque de données.</li>
+</ul>
+<p>Pour Sentinel-1, GEDI, MODIS, le LiDAR et les données sol ou climat, le module liste les sites de téléchargement. Une fois téléchargés, ces fichiers s'utilisent comme n'importe quel raster.</p>
+<p><strong>Aligner un raster.</strong> Reprojette et rééchantillonne un raster sur la grille d'un raster de référence (même système, même résolution, même emprise). Choisir « plus proche voisin » pour une carte de classes et « bilinéaire » ou « moyenne » pour une variable continue.</p>
+<h2>4. Module 2 : suivi forestier</h2>
+<p><strong>Indices de végétation.</strong> Choisir le capteur qui correspond à l'image, car il fixe l'ordre des bandes, le facteur d'échelle et le décalage :</p>
+<table>
+<thead>
+<tr>
+<th>Image</th>
+<th>Capteur à choisir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sentinel-2 L2A téléchargée sur Copernicus depuis 2022</td>
+<td>Sentinel-2 L2A (baseline ≥ 04.00)</td>
+</tr>
+<tr>
+<td>Sentinel-2 L2A antérieure à 2022, ou téléchargée par CARBONMAP via Earth Search</td>
+<td>Sentinel-2 L2A sans décalage</td>
+</tr>
+<tr>
+<td>Landsat 8/9 Collection 2 niveau 2</td>
+<td>Landsat 8/9 C2 L2</td>
+</tr>
+<tr>
+<td>Réflectances déjà entre 0 et 1</td>
+<td>Réflectance déjà en 0-1</td>
+</tr>
+</tbody>
+</table>
+<p>Un ordre de bandes différent se force avec le champ « Ordre des bandes » (ex. <code>blue=1;red=3;nir=4</code>). Si les réflectances calculées sortent de la plage attendue, l'outil l'écrit dans le journal : c'est presque toujours un mauvais choix de capteur.</p>
+<p><strong>Carte forêt / non-forêt.</strong> Deux méthodes : un seuil sur un indice (seuil automatique d'Otsu si l'on laisse −1) ou une liste de codes de classes d'une carte d'occupation du sol (10 pour le couvert arboré de WorldCover). Les taches plus petites que l'unité minimale de cartographie (0,5 ha par défaut) sont fusionnées avec leur voisinage. Le seuil d'Otsu dépend de la scène : pour un suivi dans le temps, fixer un seuil unique.</p>
+<p><strong>Détection des changements.</strong> À partir de deux cartes forêt / non-forêt et de deux indices, l'outil code chaque pixel :</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Classe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Non-forêt stable</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Forêt stable</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Déforestation (forêt devenue non-forêt)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Dégradation (forêt restée forêt, indice en baisse d'au moins 0,10 par défaut)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Reboisement (non-forêt devenue forêt)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Amélioration (forêt restée forêt, indice en hausse d'au moins 0,10)</td>
+</tr>
+</tbody>
+</table>
+<p>Le tableau joint donne les surfaces par classe et le taux annuel de variation forestière (formule de Puyravaud 2003). Les deux images doivent être de la même saison : une forêt sèche en saison sèche ressemble à une dégradation.</p>
+<p><strong>Tendance multitemporelle.</strong> Sur une série de rasters d'indice rangés dans l'ordre chronologique, avec leurs années, calcule par pixel la pente de Sen (variation par an) et le tau de Kendall. Une pente négative avec un tau proche de −1 signale une baisse régulière, qu'une comparaison de deux dates peut manquer.</p>
+<h2>5. Module 3 : stocks de carbone</h2>
+<p><strong>Biomasse des placettes d'inventaire.</strong> Entrée : une table des arbres (CSV ou couche), une ligne par arbre. Champs : identifiant de placette, diamètre à 1,30 m (cm), et selon l'équation la hauteur (m) et la densité du bois (g/cm³). La surface des placettes se saisit (une valeur commune) ou se lit dans un champ de la couche des placettes, qui sert aussi à rattacher les résultats à leur géométrie. Les arbres sous le diamètre minimal inventorié sont écartés. Équations proposées :</p>
+<table>
+<thead>
+<tr>
+<th>Équation</th>
+<th>Variables</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chave et al. 2014, éq. 4</td>
+<td>D, H, ρ</td>
+<td>référence pantropicale quand la hauteur est mesurée</td>
+</tr>
+<tr>
+<td>Chave et al. 2014, éq. 7</td>
+<td>D, ρ, E</td>
+<td>sans hauteur ; E dépend du climat du site</td>
+</tr>
+<tr>
+<td>Chave et al. 2005, sèche / humide / très humide</td>
+<td>D, ρ (avec ou sans H)</td>
+<td>selon la zone climatique</td>
+</tr>
+<tr>
+<td>Équation personnalisée</td>
+<td>D, H, ρ</td>
+<td>équation locale saisie en texte, ex. <code>0.0673*(rho*D**2*H)**0.976</code></td>
+</tr>
+</tbody>
+</table>
+<p>Sans hauteurs mesurées pour tous les arbres, l'outil ajuste un modèle hauteur-diamètre log-log sur les arbres mesurés (avec la correction de Baskerville). Sans densité, il prend la valeur par défaut des paramètres. Les résultats par placette donnent AGB, BGB, carbone et CO2e par hectare, puis la moyenne, l'intervalle de confiance à 95 % et le nombre de placettes nécessaire pour une précision visée.</p>
+<p><strong>Biomasse par classe.</strong> Applique une biomasse par hectare à chaque classe d'une carte d'occupation du sol, selon une correspondance saisie (<code>10:180; 20:45</code>). Les valeurs peuvent venir de mesures locales ou du tableau de niveau 1 rappelé au chapitre 13. C'est l'approche de niveau 1, à utiliser faute d'inventaire.</p>
+<p><strong>Stock de carbone et CO2e.</strong> Combine les réservoirs :</p>
+<ul>
+<li>AGB : carte de biomasse aérienne (t matière sèche/ha) ;</li>
+<li>BGB : ratio racines/tiges du GIEC par zone, ou équation de Mokany et al. 2006 ;</li>
+<li>carbone = biomasse × fraction de carbone (0,47 par défaut) ;</li>
+<li>sol (COS, 0 à 30 cm) : raster fourni, ou COSref × FLU × FMG × FI selon la méthode du GIEC ;</li>
+<li>bois mort et litière : en fraction de l'AGB, avec une incertitude fixée à 50 % et signalée dans le rapport ;</li>
+<li>CO2e = carbone × 44/12.</li>
+</ul>
+<p>On saisit l'incertitude de l'AGB, du ratio BGB, de la fraction de carbone et du COS ; l'incertitude totale se calcule par propagation d'erreur (approche 1 du GIEC). Le rapport donne aussi la borne basse conservatrice de l'intervalle à 95 %. Une fonction Monte-Carlo existe dans <code>core/carbon.py</code> pour les cas où les erreurs sont grandes, utilisable depuis la console Python.</p>
+<h2>6. Module 4 : potentiel carbone</h2>
+<ul>
+<li><strong>Classer en 5 niveaux</strong> : très faible à très fort, par seuils naturels de Jenks, quantiles, intervalles égaux ou seuils fixés.</li>
+<li><strong>Variation de stock</strong> : différence entre deux cartes de stock, en t C/ha et t CO2e/ha, avec totaux de séquestration et d'émission.</li>
+<li><strong>Émissions de déforestation et de dégradation</strong> : croise la carte des changements et la carte de carbone initiale. Pour la déforestation, l'émission est l'écart avec un carbone résiduel saisi ; pour la dégradation (option), l'écart avec la carte de carbone de la date 2.</li>
+<li><strong>Potentiel de séquestration</strong> : écart entre un carbone de référence (raster ou valeur constante) et le carbone actuel, en t CO2e/ha, avec un rythme annuel si l'on donne la durée nécessaire pour atteindre la référence. Les classes à exclure (bâti, eau, cultures…) se retirent par leurs codes. Les zones à fort écart sont les candidates à la restauration.</li>
+<li><strong>Zones prioritaires</strong> : analyse multicritère pondérée. Chaque critère est normalisé entre 0 et 1 (sens croissant ou décroissant) ; les poids sont saisis ou calculés par la méthode AHP à partir d'une matrice de comparaisons par paires. Un ratio de cohérence supérieur à 0,10 doit faire revoir la matrice.</li>
+<li><strong>Risque de perte de carbone</strong> : combine la proximité de la déforestation passée, des routes et des villages, chacune avec une décroissance exponentielle réglée par une demi-distance, et pondère le résultat par le carbone présent si on le fournit.</li>
+</ul>
+<h2>7. Module 5 : projets</h2>
+<p>La fiche projet enregistre le nom, l'organisation, le pays, la région, le type de projet, la méthodologie visée, le statut, l'année de début, la durée de comptabilisation, le périmètre et les objectifs (surface, t CO2e). La surface du périmètre est calculée sur l'ellipsoïde. Les interventions (plantations, mises en défens…) se saisissent dans un tableau avec surface, nombre de plants et taux de survie.</p>
+<p>Les fiches sont des fichiers JSON rangés dans le dossier des projets (par défaut <code>Documents/CARBONMAP_projets</code>, modifiable dans Paramètres). Avant chaque enregistrement, l'extension vérifie la cohérence de la fiche et signale les champs manquants.</p>
+<h2>8. Module 6 : MRV</h2>
+<p><strong>Statistiques par zone.</strong> Totaux et moyennes d'un raster par commune, région ou périmètre, et surfaces par classe pour une carte de classes. Sortie CSV et Excel.</p>
+<p><strong>Mesure de suivi.</strong> Ajoute au projet une mesure datée (année et libellé) calculée sur le périmètre : surface forestière à partir du masque forestier, biomasse et carbone à partir de la carte d'AGB, surfaces de changement, incertitude du stock et méthode employée. Le panneau MRV compare ensuite les mesures successives et calcule les indicateurs (surface plantée et taux de survie viennent des interventions du projet) :</p>
+<ul>
+<li>variation de la surface forestière (ha) et taux annuel (%/an) ;</li>
+<li>variation du stock de carbone (t C) et en t CO2e ;</li>
+<li>séquestration nette annuelle (t CO2e/an) ;</li>
+<li>avancement des objectifs carbone et surface (%) ;</li>
+<li>taux de survie moyen pondéré par la surface (%).</li>
+</ul>
+<p><strong>Réductions d'émissions et absorptions estimées.</strong> Le calcul suit les étapes suivantes, sur une période :</p>
+<ol>
+<li>émissions évitées = ligne de base − émissions du projet ;</li>
+<li>brut = émissions évitées + absorptions ;</li>
+<li>fuites = taux de fuite × émissions évitées (si elles sont positives) ;</li>
+<li>net = brut − fuites ;</li>
+<li>déduction d'incertitude : net × (1 − U/100), sauf si U reste sous le seuil de tolérance de la méthodologie ;</li>
+<li>tampon de non-permanence = taux de tampon × valeur ajustée ;</li>
+<li>estimation nette = valeur ajustée − tampon.</li>
+</ol>
+<p>Le résultat porte la mention « estimation non certifiée ». La ligne de base se saisit en t CO2e. On peut la tirer de la carte des émissions de déforestation (module 4) sur une période de référence, ou de la fonction <code>mrv.historical_baseline</code> (surface déboisée moyenne par an × écart de carbone × 44/12) depuis la console Python.</p>
+<h2>9. Module 7 : GeoAI</h2>
+<p>Les méthodes d'apprentissage complètent l'inventaire et l'expertise ; leurs cartes se valident sur des données indépendantes.</p>
+<p><strong>Classification non supervisée.</strong> k-moyennes sur une ou plusieurs images. Les classes obtenues n'ont pas de nom : il faut les interpréter.</p>
+<p><strong>Classification supervisée.</strong> Forêt aléatoire (ou distance minimale, utilisée d'office sans scikit-learn) à partir de polygones d'apprentissage portant un code de classe. Une part des polygones (et non des pixels, pour éviter des pixels voisins dans les deux jeux) est réservée à la validation. Le rapport donne la matrice de confusion, la précision globale, le kappa et les surfaces ajustées avec leur intervalle de confiance (Olofsson et al. 2014). Ces surfaces ajustées sont celles à reporter, pas le simple comptage de pixels.</p>
+<p><strong>Carte de biomasse calibrée.</strong> Relie la biomasse des placettes aux valeurs des images (moyenne d'une fenêtre 3 × 3 autour de chaque placette). Modèles : linéaire, exponentiel, puissance, régression multiple, forêt aléatoire. La validation croisée en k blocs donne R², RMSE et biais. Deux couches accompagnent la carte : l'écart-type entre arbres pour la forêt aléatoire, et un masque des pixels dont les valeurs sortent de la plage des placettes. Il faut au moins une trentaine de placettes bien réparties pour un modèle utile ; avec moins, préférer la biomasse par classe.</p>
+<h2>10. Module 8 : rapports</h2>
+<p><strong>Carte professionnelle.</strong> Mise en page QGIS avec titre, carte, légende, échelle, flèche du nord, source et date, exportée en PDF ou PNG. L'option « contours » dessine les polygones en traits pour ne pas masquer le raster.</p>
+<p><strong>Rapport de suivi du projet.</strong> Rassemble la fiche projet, les mesures, les indicateurs, les réductions d'émissions estimées, les méthodes et facteurs employés et l'avertissement de non-certification. Formats HTML et PDF.</p>
+<h2>11. Paramètres et journal</h2>
+<p>La page Paramètres règle le dossier des projets, la fraction de carbone, la densité du bois par défaut et les ratios racines/tiges. Les valeurs modifiées s'enregistrent dans <code>carbonmap_parametres.json</code> (dossier du profil QGIS) avec le statut « modifie_utilisateur » ; le bouton « Revenir aux valeurs d'origine » rétablit les valeurs par défaut.</p>
+<p>La page Journal affiche les messages de la session et le journal de traçabilité <code>carbonmap_trace.jsonl</code> d'un dossier de sortie. Chaque ligne y décrit un traitement : outil, paramètres, empreinte SHA-256 des entrées, fichiers produits, date. Ce journal permet de refaire un calcul et de prouver d'où vient un chiffre.</p>
+<h2>12. Notes scientifiques</h2>
+<p><strong>Stock et séquestration.</strong> Un stock (t C/ha) est une quantité présente à une date. La séquestration est une variation de stock sur une période (t CO2e/an). Une forêt ancienne peut avoir un stock élevé et une séquestration proche de zéro.</p>
+<p><strong>CO2e estimé et crédit certifié.</strong> Un CO2e calculé par l'extension mesure un ordre de grandeur. Un crédit suppose en plus une méthodologie approuvée, une ligne de base validée, la démonstration de l'additionnalité, la gestion de la permanence et des fuites, une vérification indépendante et l'inscription dans un registre.</p>
+<p><strong>Ligne de base.</strong> Ce qui se serait passé sans le projet. L'extension propose une ligne de base historique (taux de déforestation moyen d'une période de référence) ; les standards imposent souvent une méthode précise, parfois une ligne de base juridictionnelle.</p>
+<p><strong>Additionnalité.</strong> Le projet doit produire des réductions qui n'auraient pas eu lieu sans lui. L'extension ne la démontre pas : c'est une analyse financière, réglementaire et de pratiques courantes à mener à part.</p>
+<p><strong>Permanence.</strong> Le carbone stocké peut repartir (feu, coupe). Le tampon de non-permanence met de côté une part des réductions ; son taux vient de l'outil d'évaluation des risques du standard choisi.</p>
+<p><strong>Fuites.</strong> Le projet peut déplacer la déforestation hors de son périmètre. Le taux de fuite saisi doit s'appuyer sur une analyse de la zone de fuite.</p>
+<p><strong>Incertitude.</strong> Combinaison des incertitudes en quadrature : pour un produit, U = √(U₁² + U₂² + …) ; pour une somme, U = √(Σ(xᵢUᵢ)²) / Σxᵢ (approche 1 du GIEC). La simulation de Monte-Carlo (fonction de <code>core/carbon.py</code>) convient mieux quand les erreurs sont grandes ou les variables liées.</p>
+<h2>13. Rappel des valeurs par défaut</h2>
+<p>Ces valeurs viennent du fichier <code>data/defaults.json</code>. Celles marquées « à vérifier » doivent être contrôlées dans la source avant un usage officiel ; des facteurs nationaux ou mesurés sont toujours préférables.</p>
+<p><strong>Fraction de carbone</strong> : 0,47 (plage 0,44 à 0,49), GIEC 2006, vol. 4, tableau 4.3.</p>
+<p><strong>Ratios racines/tiges</strong> (GIEC 2006, vol. 4, tableau 4.4, à vérifier) :</p>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forêt tropicale humide</td>
+<td>0,37</td>
+</tr>
+<tr>
+<td>Forêt tropicale humide décidue, AGB &lt; 125 t/ha</td>
+<td>0,20</td>
+</tr>
+<tr>
+<td>Forêt tropicale humide décidue, AGB &gt; 125 t/ha</td>
+<td>0,24</td>
+</tr>
+<tr>
+<td>Forêt tropicale sèche, AGB &lt; 20 t/ha</td>
+<td>0,56</td>
+</tr>
+<tr>
+<td>Forêt tropicale sèche, AGB &gt; 20 t/ha</td>
+<td>0,28</td>
+</tr>
+<tr>
+<td>Brousse / savane arbustive tropicale</td>
+<td>0,40</td>
+</tr>
+<tr>
+<td>Systèmes montagneux tropicaux</td>
+<td>0,27</td>
+</tr>
+</tbody>
+</table>
+<p>Option : BGB = 0,489 × AGB^0,890 (Mokany et al. 2006, à vérifier).</p>
+<p><strong>Biomasse aérienne de niveau 1 en Afrique</strong> (t matière sèche/ha, GIEC 2006, vol. 4, tableau 4.7, à vérifier) :</p>
+<table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>AGB</th>
+<th>Plage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forêt tropicale humide</td>
+<td>310</td>
+<td>130 à 510</td>
+</tr>
+<tr>
+<td>Forêt tropicale humide décidue</td>
+<td>260</td>
+<td>160 à 430</td>
+</tr>
+<tr>
+<td>Forêt tropicale sèche</td>
+<td>120</td>
+<td>120 à 130</td>
+</tr>
+<tr>
+<td>Brousse tropicale</td>
+<td>70</td>
+<td>20 à 200</td>
+</tr>
+<tr>
+<td>Systèmes montagneux tropicaux</td>
+<td>115 (milieu de la plage)</td>
+<td>40 à 190</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Carbone organique du sol de référence</strong> (t C/ha sur 0 à 30 cm, GIEC 2006, vol. 4, tableau 2.3, révisé en 2019, à vérifier) :</p>
+<table>
+<thead>
+<tr>
+<th>Climat</th>
+<th>HAC</th>
+<th>LAC</th>
+<th>Sableux</th>
+<th>Volcanique</th>
+<th>Zone humide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tropical sec</td>
+<td>21</td>
+<td>19</td>
+<td>9</td>
+<td>50</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Tropical humide</td>
+<td>40</td>
+<td>38</td>
+<td>27</td>
+<td>70</td>
+<td>68</td>
+</tr>
+<tr>
+<td>Tropical très humide</td>
+<td>60</td>
+<td>47</td>
+<td>39</td>
+<td>130</td>
+<td>86</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Densité du bois par défaut</strong> : 0,58 g/cm³ (moyenne des essences tropicales d'Afrique, à vérifier). Utiliser la densité de l'espèce dès qu'elle est connue.</p>
+<h2>14. Problèmes fréquents</h2>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Remède</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NDVI négatif sur une forêt</td>
+<td>Mauvais capteur ou mauvais ordre de bandes</td>
+<td>Changer le capteur ou forcer l'ordre des bandes</td>
+</tr>
+<tr>
+<td>« Les rasters n'ont pas la même grille »</td>
+<td>Résolutions ou emprises différentes</td>
+<td>Module 1, « Aligner un raster »</td>
+</tr>
+<tr>
+<td>Beaucoup de faux changements</td>
+<td>Images de saisons différentes, nuages</td>
+<td>Choisir des dates de même saison, masquer les nuages</td>
+</tr>
+<tr>
+<td>Carte de biomasse irréaliste par endroits</td>
+<td>Pixels hors du domaine des placettes</td>
+<td>Consulter le masque d'extrapolation, ajouter des placettes</td>
+</tr>
+<tr>
+<td>Forêt aléatoire absente de la liste</td>
+<td>scikit-learn non installé</td>
+<td>OSGeo4W Shell : <code>python -m pip install scikit-learn</code></td>
+</tr>
+<tr>
+<td>Téléchargement impossible</td>
+<td>Pas de connexion ou service indisponible</td>
+<td>Télécharger à la main et utiliser le fichier local</td>
+</tr>
+</tbody>
+</table>
+</body></html>

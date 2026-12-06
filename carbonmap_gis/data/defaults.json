@@ -1,0 +1,71 @@
+{
+  "_avertissement": "Valeurs par défaut de niveau 1 (Tier 1). Elles servent à démarrer un calcul, pas à remplacer des facteurs nationaux ou mesurés. Chaque valeur porte sa source ; le champ statut 'a_verifier' signale une valeur à contrôler dans la source avant tout usage officiel.",
+  "carbon_fraction": {
+    "value": 0.47,
+    "range": [0.44, 0.49],
+    "source": "GIEC 2006, Vol. 4, chap. 4, tableau 4.3 (fraction de carbone de la matière sèche, bois tropical et subtropical)",
+    "statut": "verifie"
+  },
+  "co2_per_c": {
+    "value": 3.6666666666666665,
+    "source": "Rapport des masses molaires CO2/C = 44/12",
+    "statut": "verifie"
+  },
+  "wood_density_default": {
+    "value": 0.58,
+    "unit": "g/cm3",
+    "source": "Densité moyenne des essences tropicales d'Afrique (Reyes et al. 1992, reprise dans Brown 1997 et GIEC 2006)",
+    "statut": "a_verifier"
+  },
+  "root_shoot": [
+    {"id": "tropical_rainforest", "label": "Forêt tropicale humide", "ratio": 0.37, "agb_min": null, "agb_max": null, "source": "GIEC 2006, Vol. 4, tableau 4.4", "statut": "a_verifier"},
+    {"id": "tropical_moist_deciduous_low", "label": "Forêt tropicale humide décidue, AGB < 125 t/ha", "ratio": 0.20, "agb_min": null, "agb_max": 125, "source": "GIEC 2006, Vol. 4, tableau 4.4", "statut": "a_verifier"},
+    {"id": "tropical_moist_deciduous_high", "label": "Forêt tropicale humide décidue, AGB > 125 t/ha", "ratio": 0.24, "agb_min": 125, "agb_max": null, "source": "GIEC 2006, Vol. 4, tableau 4.4", "statut": "a_verifier"},
+    {"id": "tropical_dry_low", "label": "Forêt tropicale sèche, AGB < 20 t/ha", "ratio": 0.56, "agb_min": null, "agb_max": 20, "source": "GIEC 2006, Vol. 4, tableau 4.4", "statut": "a_verifier"},
+    {"id": "tropical_dry_high", "label": "Forêt tropicale sèche, AGB > 20 t/ha", "ratio": 0.28, "agb_min": 20, "agb_max": null, "source": "GIEC 2006, Vol. 4, tableau 4.4", "statut": "a_verifier"},
+    {"id": "tropical_shrubland", "label": "Brousse / savane arbustive tropicale", "ratio": 0.40, "agb_min": null, "agb_max": null, "source": "GIEC 2006, Vol. 4, tableau 4.4", "statut": "a_verifier"},
+    {"id": "tropical_mountain", "label": "Systèmes montagneux tropicaux", "ratio": 0.27, "agb_min": null, "agb_max": null, "source": "GIEC 2006, Vol. 4, tableau 4.4", "statut": "a_verifier"}
+  ],
+  "root_shoot_dry_zone_rule": {
+    "_note": "Les zones à seuil (tropical_moist_deciduous, tropical_dry) appliquent le ratio selon l'AGB du pixel."
+  },
+  "mokany_2006": {
+    "a": 0.489,
+    "b": 0.890,
+    "formula": "BGB = 0.489 x AGB^0.890 (t/ha)",
+    "source": "Mokany, Raison & Prokushkin 2006, Global Change Biology 12:84-96",
+    "statut": "a_verifier"
+  },
+  "agb_tier1_africa": [
+    {"id": "tropical_rainforest", "label": "Forêt tropicale humide (Afrique)", "agb": 310, "range": [130, 510], "source": "GIEC 2006, Vol. 4, tableau 4.7", "statut": "a_verifier"},
+    {"id": "tropical_moist_deciduous", "label": "Forêt tropicale humide décidue (Afrique)", "agb": 260, "range": [160, 430], "source": "GIEC 2006, Vol. 4, tableau 4.7", "statut": "a_verifier"},
+    {"id": "tropical_dry", "label": "Forêt tropicale sèche (Afrique)", "agb": 120, "range": [120, 130], "source": "GIEC 2006, Vol. 4, tableau 4.7", "statut": "a_verifier"},
+    {"id": "tropical_shrubland", "label": "Brousse tropicale (Afrique)", "agb": 70, "range": [20, 200], "source": "GIEC 2006, Vol. 4, tableau 4.7", "statut": "a_verifier"},
+    {"id": "tropical_mountain", "label": "Systèmes montagneux tropicaux (Afrique), milieu de la fourchette 40-190", "agb": 115, "range": [40, 190], "source": "GIEC 2006, Vol. 4, tableau 4.7", "statut": "a_verifier"}
+  ],
+  "soc_ref_tropical": {
+    "_unite": "t C/ha sur 0-30 cm",
+    "_source": "GIEC 2006, Vol. 4, chap. 2, tableau 2.3 (révisé en 2019 : vérifier la version applicable)",
+    "statut": "a_verifier",
+    "tropical_dry": {"HAC": 21, "LAC": 19, "sandy": 9, "volcanic": 50, "wetland": 22},
+    "tropical_moist": {"HAC": 40, "LAC": 38, "sandy": 27, "volcanic": 70, "wetland": 68},
+    "tropical_wet": {"HAC": 60, "LAC": 47, "sandy": 39, "volcanic": 130, "wetland": 86}
+  },
+  "worldcover_classes": {
+    "10": "Couvert arboré",
+    "20": "Arbustes",
+    "30": "Herbacées",
+    "40": "Cultures",
+    "50": "Bâti",
+    "60": "Sol nu / végétation clairsemée",
+    "70": "Neige et glace",
+    "80": "Eau permanente",
+    "90": "Zone humide herbacée",
+    "95": "Mangroves",
+    "100": "Mousses et lichens"
+  },
+  "ahp_random_index": {
+    "values": [0.0, 0.0, 0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45, 1.49],
+    "source": "Saaty 1980, indice de cohérence aléatoire pour n = 1 à 10"
+  }
+}

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.aux.xml
+dist/
+essais/
+/donnees_exemple/

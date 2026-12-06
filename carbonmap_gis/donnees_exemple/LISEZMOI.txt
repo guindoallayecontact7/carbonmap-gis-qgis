@@ -1,0 +1,26 @@
+JEU DE DONNÉES D'EXEMPLE - CARBONMAP GIS
+==========================================
+
+ATTENTION : toutes ces données sont SYNTHÉTIQUES (simulées). Elles servent à
+tester et apprendre les outils. Elles ne décrivent aucun lieu, aucune forêt et
+aucun projet réels. Ne pas en tirer de chiffres de carbone.
+
+Zone fictive de 6 km x 6 km, système UTM zone 30 Nord (EPSG:32630), pixels de 20 m.
+
+Fichiers
+- S2_2018_synthetique.tif, S2_2024_synthetique.tif : images 6 bandes (B2, B3, B4, B8,
+  B11, B12) en valeurs numériques Sentinel-2 L2A. 2018 : capteur « avant 2022 » ;
+  2024 : capteur « baseline >= 04.00 » (décalage de 1000).
+- NDVI_2016..2024_synthetique.tif : série NDVI pour l'analyse de tendance.
+- occupation_sol_2024_synthetique.tif : classes au format ESA WorldCover
+  (10 arbres, 20 arbustes, 30 herbacées, 40 cultures, 50 bâti, 80 eau).
+- pente_synthetique.tif : critère pour l'analyse multicritère.
+- inventaire_arbres_synthetique.csv : 45 placettes de 0,1 ha, un arbre par ligne
+  (placette, dhp_cm, hauteur_m parfois vide, densite_bois parfois vide).
+- placettes_synthetique.gpkg : position des placettes (champ id_placette).
+- perimetre_projet_synthetique.gpkg, communes_synthetique.gpkg, routes_synthetique.gpkg,
+  villages_synthetique.gpkg : couches vecteur.
+- apprentissage_synthetique.gpkg : polygones d'apprentissage (champ classe 1 à 4).
+
+Scénario simulé entre 2018 et 2024 : un bloc déforesté au nord-est, un bloc dégradé
+à l'ouest, un bloc reboisé au sud.
