@@ -5,13 +5,13 @@ import os
 
 from qgis.core import (QgsDistanceArea, QgsMapLayerProxyModel, QgsProject, QgsUnitTypes, QgsVectorLayer)
 from qgis.gui import QgsMapLayerComboBox
-from qgis.PyQt.QtCore import Qt, pyqtSignal
+from qgis.PyQt.QtCore import pyqtSignal
 from qgis.PyQt.QtWidgets import (QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
                                  QHeaderView, QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea,
                                  QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from ..core import project as proj
-from .common import fmt, info_label, log, projects_root, set_setting, title_label
+from .common import fmt, info_label, log, projects_root, title_label
 
 INTERV_COLS = [("date", "Date"), ("type", "Type"), ("area_ha", "Surface (ha)"), ("species", "Espèces"),
                ("trees_planted", "Plants"), ("survival_rate", "Survie (%)"), ("description", "Description")]
@@ -234,7 +234,7 @@ class ProjectsPage(QWidget):
             "area_ha": self.sp_area.value() or None,
             "target_tco2e": self.sp_target.value() or None,
             "target_area_ha": self.sp_target_area.value() or None,
-            "indicators": [l.strip() for l in self.e_indicators.toPlainText().splitlines() if l.strip()],
+            "indicators": [ligne.strip() for ligne in self.e_indicators.toPlainText().splitlines() if ligne.strip()],
             "notes": self.e_notes.toPlainText(),
         })
         interv = []

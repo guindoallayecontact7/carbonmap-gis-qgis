@@ -5,8 +5,8 @@ import os
 
 from qgis.core import QgsApplication, QgsProject, QgsRasterLayer, QgsVectorLayer
 from qgis.PyQt.QtCore import Qt
-from qgis.PyQt.QtWidgets import (QHBoxLayout, QHeaderView, QLabel, QMessageBox, QPushButton, QScrollArea,
-                                 QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+from qgis.PyQt.QtWidgets import (QHBoxLayout, QHeaderView, QMessageBox, QPushButton, QScrollArea, QTableWidget,
+                                 QTableWidgetItem, QVBoxLayout, QWidget)
 
 from ..core import connectors, params
 from .common import ToolCard, info_label, log, run_algorithm_dialog, title_label, user_params_path
@@ -61,7 +61,7 @@ class ToolsPage(QWidget):
                     card = ToolCard(alg, self.open_tool)
                     self.cards.append(card)
                     self.lay.addWidget(card)
-        self.extra(key)
+        self.add_extras(key)
         self.lay.addStretch(1)
         scroll.setWidget(inner)
         outer.addWidget(scroll, 1)
@@ -79,7 +79,7 @@ class ToolsPage(QWidget):
         return run_algorithm_dialog(alg_id, p, self)
 
     # -------------------------------------------------------------- extras
-    def extra(self, key):
+    def add_extras(self, key):
         if key == "donnees":
             self.lay.addWidget(title_label("Sources nécessitant un compte ou un téléchargement manuel", 10))
             t = QTableWidget(0, 3)

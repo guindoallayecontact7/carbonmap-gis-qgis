@@ -11,7 +11,7 @@
 
 import numpy as np
 
-LEVEL_LABELS = {1: "TrÃ¨s faible", 2: "Faible", 3: "Moyen", 4: "Ã‰levÃ©", 5: "TrÃ¨s Ã©levÃ©"}
+LEVEL_LABELS = {1: "Très faible", 2: "Faible", 3: "Moyen", 4: "Élevé", 5: "Très élevé"}
 LEVEL_COLORS = {1: "#f7fcb9", 2: "#addd8e", 3: "#78c679", 4: "#31a354", 5: "#006837"}
 RISK_COLORS = {1: "#ffffb2", 2: "#fecc5c", 3: "#fd8d3c", 4: "#f03b20", 5: "#bd0026"}
 
@@ -38,9 +38,9 @@ def ahp_weights(matrix):
     m = np.asarray(matrix, dtype="float64")
     n = m.shape[0]
     if m.shape != (n, n):
-        raise ValueError("La matrice AHP doit Ãªtre carrÃ©e.")
+        raise ValueError("La matrice AHP doit être carrée.")
     if not np.allclose(m * m.T, 1.0, atol=1e-6):
-        raise ValueError("La matrice AHP doit Ãªtre rÃ©ciproque (a_ji = 1 / a_ij).")
+        raise ValueError("La matrice AHP doit être réciproque (a_ji = 1 / a_ij).")
     vals, vecs = np.linalg.eig(m)
     k = int(np.argmax(vals.real))
     w = np.abs(vecs[:, k].real)
@@ -59,7 +59,7 @@ def weighted_overlay(criteria, weights, exclusion=None):
     sets the score to 0 (still valid, explicitly unsuitable)."""
     w = np.asarray(weights, dtype="float64")
     if w.sum() <= 0:
-        raise ValueError("La somme des poids doit Ãªtre positive.")
+        raise ValueError("La somme des poids doit être positive.")
     w = w / w.sum()
     score = None
     for c, wi in zip(criteria, w):
@@ -86,10 +86,10 @@ def jenks_breaks(values, n_classes=5, sample=1000, seed=0):
     mat2 = np.full((n + 1, k + 1), np.inf)
     mat1[1, 1:] = 1
     mat2[1, 1:] = 0
-    for l in range(2, n + 1):
+    for lev in range(2, n + 1):
         s1 = s2 = w = 0.0
-        for m in range(1, l + 1):
-            i3 = l - m + 1
+        for m in range(1, lev + 1):
+            i3 = lev - m + 1
             val = v[i3 - 1]
             s2 += val * val
             s1 += val
@@ -98,11 +98,11 @@ def jenks_breaks(values, n_classes=5, sample=1000, seed=0):
             i4 = i3 - 1
             if i4 != 0:
                 for j in range(2, k + 1):
-                    if mat2[l, j] >= var + mat2[i4, j - 1]:
-                        mat1[l, j] = i3
-                        mat2[l, j] = var + mat2[i4, j - 1]
-        mat1[l, 1] = 1
-        mat2[l, 1] = var
+                    if mat2[lev, j] >= var + mat2[i4, j - 1]:
+                        mat1[lev, j] = i3
+                        mat2[lev, j] = var + mat2[i4, j - 1]
+        mat1[lev, 1] = 1
+        mat2[lev, 1] = var
     breaks = [0.0] * (k + 1)
     breaks[k] = v[-1]
     breaks[0] = v[0]
@@ -125,14 +125,14 @@ def class_breaks(values, method="quantile", n_classes=5, thresholds=None):
             raise ValueError("Il faut {} seuils pour {} classes.".format(n_classes - 1, n_classes))
         return sorted(float(t) for t in thresholds)
     if v.size == 0:
-        raise ValueError("Aucune valeur valide Ã  classer.")
+        raise ValueError("Aucune valeur valide à classer.")
     if method == "quantile":
         return np.percentile(v, np.linspace(0, 100, n_classes + 1)[1:-1]).tolist()
     if method == "equal":
         return np.linspace(v.min(), v.max(), n_classes + 1)[1:-1].tolist()
     if method == "jenks":
         return jenks_breaks(v, n_classes)[1:-1]
-    raise ValueError("MÃ©thode de classification inconnue : {}".format(method))
+    raise ValueError("Méthode de classification inconnue : {}".format(method))
 
 
 def classify(arr, breaks):

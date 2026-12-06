@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
 """Main CARBONMAP GIS panel: module navigation and pages."""
 
-from qgis.PyQt.QtCore import QSize, Qt
+from qgis.PyQt.QtCore import QSize
 from qgis.PyQt.QtWidgets import (QDockWidget, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QStackedWidget,
                                  QVBoxLayout, QWidget)
 from qgis.core import QgsApplication
 
-from .common import ACCENT, icon, log
+from .common import ACCENT, log
 from .page_mrv import DashboardPage, MrvPage
 from .page_projects import ProjectsPage
 from .page_settings import JournalPage, SettingsPage

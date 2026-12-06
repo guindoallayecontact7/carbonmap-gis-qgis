@@ -68,7 +68,7 @@ class CarbonAlgorithm(QgsProcessingAlgorithm):
 
     def raster_paths(self, parameters, name, context):
         lyrs = self.parameterAsLayerList(parameters, name, context)
-        return [file_source(l) for l in lyrs if isinstance(l, QgsRasterLayer)]
+        return [file_source(lyr) for lyr in lyrs if isinstance(lyr, QgsRasterLayer)]
 
     def vector_path(self, parameters, name, context, required=True):
         lyr = self.parameterAsVectorLayer(parameters, name, context)
@@ -162,8 +162,8 @@ def vector_file_source(layer, context):
 def split_layer_path(path):
     """'file.gpkg|layer' -> ('file.gpkg', 'layer')."""
     if "|" in path:
-        p, l = path.split("|", 1)
-        return p, l
+        p, layer_name = path.split("|", 1)
+        return p, layer_name
     return path, None
 
 

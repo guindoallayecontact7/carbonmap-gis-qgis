@@ -5,11 +5,11 @@ import os
 
 import numpy as np
 from osgeo import gdal
-from qgis.core import (QgsProcessingException, QgsProcessingParameterBoolean, QgsProcessingParameterEnum,
-                       QgsProcessingParameterFileDestination, QgsProcessingParameterFolderDestination,
-                       QgsProcessingParameterMultipleLayers, QgsProcessingParameterNumber,
-                       QgsProcessingParameterRasterDestination, QgsProcessingParameterRasterLayer,
-                       QgsProcessingParameterString, QgsProcessing, QgsProcessingContext)
+from qgis.core import (QgsProcessingException, QgsProcessingParameterEnum, QgsProcessingParameterFileDestination,
+                       QgsProcessingParameterFolderDestination, QgsProcessingParameterMultipleLayers,
+                       QgsProcessingParameterNumber, QgsProcessingParameterRasterDestination,
+                       QgsProcessingParameterRasterLayer, QgsProcessingParameterString,
+                       QgsProcessing, QgsProcessingContext)
 
 from ..core import change, indices, raster_io, reporting
 from .base import CarbonAlgorithm, parse_numbers

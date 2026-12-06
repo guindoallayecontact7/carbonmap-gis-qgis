@@ -19,7 +19,6 @@ online), ESA CCI Biomass (CEDA).
 
 import json
 import math
-import os
 import urllib.error
 import urllib.request
 
@@ -58,10 +57,19 @@ def _configure_gdal():
     gdal.SetConfigOption("AWS_NO_SIGN_REQUEST", "YES")
 
 
+def _urlopen(req, timeout):
+    """Open an HTTPS request only (no file:// or custom schemes)."""
+    url = req.full_url if isinstance(req, urllib.request.Request) else str(req)
+    if not url.lower().startswith("https://"):
+        raise ConnectorError("Seules les adresses https:// sont autorisées : {}".format(url))
+    # Schéma https vérifié ci-dessus.
+    return urllib.request.urlopen(req, timeout=timeout)  # nosec B310
+
+
 def is_online(timeout=5):
     try:
         req = urllib.request.Request("https://earth-search.aws.element84.com/v1/", headers={"User-Agent": USER_AGENT})
-        urllib.request.urlopen(req, timeout=timeout).read(64)
+        _urlopen(req, timeout).read(64)
         return True
     except Exception:
         return False
@@ -84,7 +92,7 @@ def stac_search(bbox_wgs84, date_from, date_to, collection="sentinel-2-l2a", max
     req = urllib.request.Request(STAC_URL, data=json.dumps(body).encode("utf-8"),
                                  headers={"Content-Type": "application/json", "User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _urlopen(req, timeout) as r:
             res = json.loads(r.read().decode("utf-8"))
     except urllib.error.URLError as exc:
         raise ConnectorError("Recherche STAC impossible (connexion ?) : {}".format(exc))

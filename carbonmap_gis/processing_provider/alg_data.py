@@ -1,14 +1,13 @@
 # -*- coding: utf-8 -*-
 """Module 1 - Carbon Data Manager algorithms."""
 
-import os
 
 from qgis.core import (QgsCoordinateReferenceSystem, QgsCoordinateTransform, QgsProcessingException,
-                       QgsProcessingParameterBoolean, QgsProcessingParameterCrs, QgsProcessingParameterEnum,
-                       QgsProcessingParameterExtent, QgsProcessingParameterFileDestination,
-                       QgsProcessingParameterMultipleLayers, QgsProcessingParameterNumber,
-                       QgsProcessingParameterRasterDestination, QgsProcessingParameterRasterLayer,
-                       QgsProcessingParameterString, QgsProcessing, QgsRasterLayer, QgsVectorLayer)
+                       QgsProcessingParameterCrs, QgsProcessingParameterEnum, QgsProcessingParameterExtent,
+                       QgsProcessingParameterFileDestination, QgsProcessingParameterMultipleLayers,
+                       QgsProcessingParameterNumber, QgsProcessingParameterRasterDestination,
+                       QgsProcessingParameterRasterLayer, QgsProcessingParameterString,
+                       QgsProcessing, QgsRasterLayer, QgsVectorLayer)
 
 from ..core import connectors, indices, quality, raster_io, reporting
 from .base import CarbonAlgorithm, file_source, vector_file_source
@@ -63,7 +62,7 @@ class QualityCheck(CarbonAlgorithm):
             body = reporting.html_table([{"Élément": k, "Valeur": v} for k, v in flat.items()])
             if rep.get("bandes_stats"):
                 body += reporting.html_table(rep["bandes_stats"])
-            body += reporting.html_table([{"Niveau": l, "Message": m} for l, m in issues]) if issues else "<p>Aucune anomalie.</p>"
+            body += reporting.html_table([{"Niveau": niveau, "Message": m} for niveau, m in issues]) if issues else "<p>Aucune anomalie.</p>"
             sections.append((lyr.name(), body))
         out = self.parameterAsFileOutput(parameters, "REPORT", context)
         self.write_html_report(out, "Contrôle qualité des données", sections,

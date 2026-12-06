@@ -5,11 +5,11 @@ import numpy as np
 from osgeo import gdal
 from qgis.core import (QgsProcessing, QgsProcessingException, QgsProcessingParameterBoolean,
                        QgsProcessingParameterEnum, QgsProcessingParameterFeatureSource,
-                       QgsProcessingParameterFileDestination, QgsProcessingParameterMultipleLayers,
-                       QgsProcessingParameterNumber, QgsProcessingParameterRasterDestination,
-                       QgsProcessingParameterRasterLayer, QgsProcessingParameterString)
+                       QgsProcessingParameterMultipleLayers, QgsProcessingParameterNumber,
+                       QgsProcessingParameterRasterDestination, QgsProcessingParameterRasterLayer,
+                       QgsProcessingParameterString)
 
-from ..core import carbon, change, mcda, params, raster_io, reporting, zonal
+from ..core import carbon, mcda, raster_io, zonal
 from .base import CarbonAlgorithm, parse_numbers, vector_file_source
 
 CLASS_METHODS = ["quantile", "jenks", "equal", "fixed"]
@@ -236,8 +236,9 @@ class PriorityMCDA(CarbonAlgorithm):
                 w, cons = mcda.ahp_weights(rows)
             except ValueError as exc:
                 raise QgsProcessingException(str(exc))
-            feedback.pushInfo("Poids AHP : {} ; RC = {:.3f} ({})".format(", ".join("{:.3f}".format(x) for x in w), cons["cr"],
-                                                                        "cohérent" if cons["consistent"] else "INCOHÉRENT"))
+            poids = ", ".join("{:.3f}".format(x) for x in w)
+            etat = "cohérent" if cons["consistent"] else "INCOHÉRENT"
+            feedback.pushInfo("Poids AHP : {} ; RC = {:.3f} ({})".format(poids, cons["cr"], etat))
             if not cons["consistent"]:
                 feedback.pushWarning("Ratio de cohérence >= 0,10 : revoir les comparaisons par paires.")
         else:

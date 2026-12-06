@@ -1,0 +1,3 @@
+[flake8]
+# Textes d'aide et rapports en français : lignes longues assumées
+max-line-length = 220

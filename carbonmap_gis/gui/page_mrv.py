@@ -18,7 +18,7 @@ class ProjectCombo(QComboBox):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.extra = {}
+        self.extra_projects = {}
         self.refresh()
 
     def refresh(self, select=None):
@@ -28,7 +28,7 @@ class ProjectCombo(QComboBox):
         self.addItem("— choisir un projet —", None)
         for path, p in proj.list_projects(projects_root()):
             self.addItem(p.get("name") or os.path.basename(os.path.dirname(path)), path)
-        for path, name in self.extra.items():
+        for path, name in self.extra_projects.items():
             if self.findData(path) < 0:
                 self.addItem(name, path)
         self.blockSignals(False)
@@ -42,7 +42,7 @@ class ProjectCombo(QComboBox):
             name = proj.load_project(path).get("name")
         except (OSError, ValueError):
             return
-        self.extra[path] = name
+        self.extra_projects[path] = name
         self.refresh(path)
 
 

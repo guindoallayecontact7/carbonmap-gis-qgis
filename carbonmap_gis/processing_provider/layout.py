@@ -4,11 +4,11 @@
 import datetime
 import os
 
-from qgis.core import (QgsLayoutExporter, QgsLayoutItemLabel, QgsLayoutItemLegend, QgsLayoutItemMap,
+from qgis.core import (Qgis, QgsMessageLog, QgsLayoutExporter, QgsLayoutItemLabel, QgsLayoutItemLegend, QgsLayoutItemMap,
                        QgsLayoutItemPicture, QgsLayoutItemScaleBar, QgsLayoutPoint, QgsLayoutSize,
                        QgsPrintLayout, QgsProject, QgsRectangle, QgsUnitTypes, QgsApplication,
-                       QgsLayerTree, QgsLegendStyle)
-from qgis.PyQt.QtCore import QRectF, QSizeF
+                       QgsLayerTree)
+from qgis.PyQt.QtCore import QSizeF
 from qgis.PyQt.QtGui import QColor, QFont, QPageSize, QPdfWriter, QTextDocument
 
 from ..core.mrv import DISCLAIMER
@@ -42,15 +42,15 @@ def outline_copies(layers):
     from qgis.core import QgsFillSymbol, QgsSingleSymbolRenderer, QgsVectorLayer, QgsWkbTypes
 
     out = []
-    for l in layers:
-        if isinstance(l, QgsVectorLayer) and l.geometryType() == QgsWkbTypes.PolygonGeometry:
-            c = l.clone()
+    for lyr in layers:
+        if isinstance(lyr, QgsVectorLayer) and lyr.geometryType() == QgsWkbTypes.PolygonGeometry:
+            c = lyr.clone()
             sym = QgsFillSymbol.createSimple({"color": "0,0,0,0", "outline_color": "35,35,35,255", "outline_width": "0.5"})
             c.setRenderer(QgsSingleSymbolRenderer(sym))
-            c.setName(l.name())
+            c.setName(lyr.name())
             out.append(c)
         else:
-            out.append(l)
+            out.append(lyr)
     return out
 
 
@@ -79,12 +79,12 @@ def build_map_layout(layers, title, subtitle="", extent=None, project=None, sour
     ext = extent
     if ext is None:
         ext = QgsRectangle()
-        for l in layers:
-            e = l.extent()
-            if l.crs() != project.crs() and project.crs().isValid():
+        for lyr in layers:
+            e = lyr.extent()
+            if lyr.crs() != project.crs() and project.crs().isValid():
                 from qgis.core import QgsCoordinateTransform
 
-                e = QgsCoordinateTransform(l.crs(), project.crs(), project).transformBoundingBox(e)
+                e = QgsCoordinateTransform(lyr.crs(), project.crs(), project).transformBoundingBox(e)
             if ext.isEmpty():
                 ext = QgsRectangle(e)
             else:
@@ -98,8 +98,8 @@ def build_map_layout(layers, title, subtitle="", extent=None, project=None, sour
     leg.setLinkedMap(mp)
     leg.setAutoUpdateModel(False)
     root = QgsLayerTree()
-    for l in layers:
-        root.addLayer(l)
+    for lyr in layers:
+        root.addLayer(lyr)
     leg.model().setRootGroup(root)
     layout._cm_legend_root = root  # the legend model does not own the tree: keep it alive
     layout._cm_layers = layers  # keep temporary layer copies alive until export
@@ -160,8 +160,8 @@ def html_to_pdf(html, path):
         from qgis.PyQt.QtGui import QPageLayout
 
         writer.setPageMargins(QMarginsF(15, 15, 15, 15), QPageLayout.Millimeter)
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as exc:  # noqa: BLE001 - marges par défaut de Qt si l'API diffère
+        QgsMessageLog.logMessage("Marges PDF non appliquées : {}".format(exc), "CARBONMAP GIS", Qgis.Warning)
     doc.setPageSize(QSizeF(writer.width(), writer.height()))
     doc.print_(writer)
     return path

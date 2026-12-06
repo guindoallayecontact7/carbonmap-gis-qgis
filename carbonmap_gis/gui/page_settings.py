@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Settings (folders, scientific parameters) and journal pages."""
 
-import json
 import os
 
 from qgis.PyQt.QtCore import QUrl, Qt

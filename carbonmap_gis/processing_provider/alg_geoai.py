@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Module 7 - GeoAI algorithms (classification, biomass modelling)."""
 
-import json
 
 import numpy as np
 from osgeo import gdal
@@ -9,8 +8,7 @@ from qgis.core import (QgsProcessing, QgsProcessingException, QgsProcessingParam
                        QgsProcessingParameterFeatureSource, QgsProcessingParameterField,
                        QgsProcessingParameterFileDestination, QgsProcessingParameterMultipleLayers,
                        QgsProcessingParameterNumber, QgsProcessingParameterRasterDestination,
-                       QgsProcessingParameterRasterLayer, QgsProcessingParameterVectorLayer,
-                       QgsCoordinateTransform, QgsPointXY)
+                       QgsProcessingParameterVectorLayer, QgsCoordinateTransform)
 
 from ..core import biomass_model, classification, raster_io, reporting, zonal
 from .base import CarbonAlgorithm, vector_file_source
@@ -288,9 +286,10 @@ class BiomassModel(CarbonAlgorithm):
             self.write_html_report(rpt, "Modèle de biomasse calibré sur placettes", [
                 ("Comparaison des modèles (validation croisée {} blocs)".format(k), reporting.html_table(comp)),
                 ("Modèle retenu", "<p>{} : {}</p>".format(biomass_model.MODEL_LABELS[choice], model.describe())),
-                ("Nature du résultat", "<p>Estimation satellitaire calibrée sur {} placettes de terrain. Le RMSE de validation "
-                                        "croisée mesure l'erreur attendue à l'échelle du pixel ; l'erreur sur une moyenne de "
-                                        "zone est plus faible mais doit être estimée par un plan d'échantillonnage adapté.</p>".format(len(y))),
+                ("Nature du résultat",
+                 "<p>Estimation satellitaire calibrée sur {} placettes de terrain. Le RMSE de validation "
+                 "croisée mesure l'erreur attendue à l'échelle du pixel ; l'erreur sur une moyenne de "
+                 "zone est plus faible mais doit être estimée par un plan d'échantillonnage adapté.</p>".format(len(y))),
             ], {"Prédicteurs": ", ".join(paths), "Placettes": len(y)})
             res["REPORT"] = rpt
         if best:

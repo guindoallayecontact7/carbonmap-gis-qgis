@@ -12,7 +12,7 @@ from qgis.core import (QgsFeature, QgsFeatureSink, QgsField, QgsFields, QgsProce
                        QgsProcessingParameterString, QgsProcessingParameterVectorLayer)
 from qgis.PyQt.QtCore import QVariant
 
-from ..core import carbon, change, mrv, params, project as proj, raster_io, reporting, zonal
+from ..core import carbon, change, mrv, project as proj, raster_io, reporting, zonal
 from .base import CarbonAlgorithm, vector_file_source
 
 

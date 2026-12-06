@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 """Module 3 - Carbon Stock Estimation algorithms."""
 
-import math
 
 import numpy as np
 from qgis.core import (QgsFeature, QgsFeatureSink, QgsField, QgsFields, QgsProcessing, QgsProcessingException,
@@ -167,10 +166,11 @@ class InventoryPlots(CarbonAlgorithm):
                     srows.append({"Variable": k, "n": st["n"], "Moyenne": st["mean"], "Écart-type": st["sd"],
                                   "IC95 bas": st["ci95"][0], "IC95 haut": st["ci95"][1], "U (%)": st["u_percent"]})
             eq_label = allometry.EQUATIONS[eq][2] + " — " + allometry.EQUATIONS[eq][3] if eq != "custom" else "Personnalisée : " + custom
+            min_dbh = self.parameterAsDouble(parameters, "MIN_DBH", context)
+            hd_text = "ln(H) = {:.3f} + {:.3f} ln(D)".format(hd[0], hd[1]) if hd else "non utilisé"
             self.write_html_report(rpt, "Inventaire forestier : biomasse et carbone des placettes", [
                 ("Méthode", "<p>Équation : {}<br>Ratio racines/tiges : {} ; fraction de carbone : {} ; DHP minimal : {} cm.<br>"
-                            "Modèle H-D : {}</p>".format(eq_label, rs, cf, self.parameterAsDouble(parameters, "MIN_DBH", context),
-                                                          "ln(H) = {:.3f} + {:.3f} ln(D)".format(hd[0], hd[1]) if hd else "non utilisé")),
+                            "Modèle H-D : {}</p>".format(eq_label, rs, cf, min_dbh, hd_text)),
                 ("Statistiques d'échantillonnage", reporting.html_table(srows) +
                  ("<p>Placettes nécessaires pour la précision cible : {}</p>".format(n_req) if n_req else "")),
                 ("Résultats par placette", reporting.html_table(plots)),
