@@ -4,13 +4,14 @@ qgisMinimumVersion=3.34
 qgisMaximumVersion=3.99
 description=Map, estimate and monitor forest carbon and restoration projects: vegetation indices, forest change, field inventory and allometry, carbon stocks and CO2e, sequestration potential, priority areas, MRV records and reports.
 about=CARBONMAP GIS helps NGOs, consulting firms and public agencies, especially in Africa, turn satellite images and field inventories into carbon information for forestry, restoration, agroforestry and carbon projects. It computes vegetation indices (Sentinel-2, Landsat 8/9), forest/non-forest maps and forest change (deforestation, degradation, regrowth, Sen slope trends); tree biomass with Chave 2005/2014 or custom allometric equations, plot statistics and sampling needs; biomass maps calibrated on plots (regression and random forest with cross-validation, uncertainty and extrapolation masks); below-ground biomass, soil and total carbon with IPCC Tier 1 options and error propagation; stock change, deforestation emissions, sequestration potential, multi-criteria priority areas (AHP) and carbon-loss risk; supervised classification with accuracy assessment and Olofsson area-adjusted estimates. A project manager and MRV module store monitoring records, compare periods, compute indicators and estimated emission reductions (baseline, leakage, buffer, uncertainty), and produce PDF maps, Excel tables and monitoring reports, with an input/output traceability log. Optional connectors download Sentinel-2/Landsat (Earth Search STAC), ESA WorldCover and Hansen Global Forest Change when online; every tool also works offline on local files. Results are estimates, never certified carbon credits. Requires numpy and GDAL (shipped with QGIS); scikit-learn, scipy, matplotlib and openpyxl are used when present. User interface in French. Synthetic sample data included.
-version=0.1.2
+version=0.1.3
 author=Allaye GUINDO
 email=guindo.allaye.contact@gmail.com
 homepage=https://github.com/guindoallayecontact7/carbonmap-gis-qgis
 repository=https://github.com/guindoallayecontact7/carbonmap-gis-qgis
 tracker=https://github.com/guindoallayecontact7/carbonmap-gis-qgis/issues
-changelog=0.1.2 (2026-12-07): Qt6 / QGIS 4 - all enums qualified as reported by pyqgis4-checker (processing algorithms, layouts, styles); removed a byte order mark that stopped the checker.
+changelog=0.1.3 (2026-12-07): removed the unused .flake8 configuration file (the code passes default Flake8 checks).
+    0.1.2 (2026-12-07): Qt6 / QGIS 4 - all enums qualified as reported by pyqgis4-checker (processing algorithms, layouts, styles); removed a byte order mark that stopped the checker.
     0.1.1 (2026-12-06): Qt6 / QGIS 4 compatibility (fully qualified enums), code quality fixes (unused imports, https-only connectors), fixed accented level labels.
     0.1.0 (2026-12-06): first version - 27 Processing algorithms in 7 groups, dock panel with dashboard, project manager and MRV module, synthetic sample data, scientific and end-to-end tests.
 tags=carbon,forest,biomass,REDD+,MRV,restoration,reforestation,deforestation,remote sensing,sentinel-2,landsat,ndvi,allometry,ipcc,climate,africa,carbon credits,agroforestry

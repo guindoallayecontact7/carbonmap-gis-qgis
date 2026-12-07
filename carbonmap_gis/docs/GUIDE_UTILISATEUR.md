@@ -1,6 +1,6 @@
 # CARBONMAP GIS : guide utilisateur
 
-Version 0.1.2 (décembre 2026)
+Version 0.1.3 (décembre 2026)
 
 ## 1. Avant de commencer
 
