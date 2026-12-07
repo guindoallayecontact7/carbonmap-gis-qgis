@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Multi-criteria analysis and classification into potential levels.
 
 * Criterion normalisation (min-max or user bounds, benefit or cost).

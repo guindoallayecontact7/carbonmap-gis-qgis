@@ -22,11 +22,11 @@ class QualityCheck(CarbonAlgorithm):
                 "et un tableau CSV. Aucune donnée n'est modifiée.")
 
     def initAlgorithm(self, config=None):
-        self.addParameter(QgsProcessingParameterMultipleLayers("LAYERS", "Couches à contrôler", QgsProcessing.TypeMapLayer))
+        self.addParameter(QgsProcessingParameterMultipleLayers("LAYERS", "Couches à contrôler", QgsProcessing.SourceType.TypeMapLayer))
         self.addParameter(QgsProcessingParameterString("RANGE", "Plage attendue des rasters (min,max), vide = aucune",
                                                        optional=True, defaultValue=""))
         self.addParameter(QgsProcessingParameterNumber("MAX_NODATA", "Seuil d'alerte de pixels vides (%)",
-                                                       QgsProcessingParameterNumber.Double, 30.0, minValue=0, maxValue=100))
+                                                       QgsProcessingParameterNumber.Type.Double, 30.0, minValue=0, maxValue=100))
         self.addParameter(QgsProcessingParameterFileDestination("REPORT", "Rapport HTML", "HTML (*.html)"))
         self.addParameter(QgsProcessingParameterFileDestination("TABLE", "Tableau des anomalies (CSV)", "CSV (*.csv)",
                                                                 optional=True, createByDefault=False))
@@ -113,7 +113,7 @@ class DownloadStac(_OnlineBase):
         self.addParameter(QgsProcessingParameterEnum("COLLECTION", "Collection", ["Sentinel-2 L2A (10 m)", "Landsat 8/9 C2 L2 (30 m)"], defaultValue=0))
         self.addParameter(QgsProcessingParameterString("DATE_FROM", "Date de début (AAAA-MM-JJ)", "2024-01-01"))
         self.addParameter(QgsProcessingParameterString("DATE_TO", "Date de fin (AAAA-MM-JJ)", "2024-03-31"))
-        self.addParameter(QgsProcessingParameterNumber("MAX_CLOUD", "Couverture nuageuse maximale (%)", QgsProcessingParameterNumber.Double, 20, minValue=0, maxValue=100))
+        self.addParameter(QgsProcessingParameterNumber("MAX_CLOUD", "Couverture nuageuse maximale (%)", QgsProcessingParameterNumber.Type.Double, 20, minValue=0, maxValue=100))
         self.addParameter(QgsProcessingParameterCrs("CRS", "SCR de sortie (vide = UTM automatique)", optional=True))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT", "Image empilée"))
 
@@ -224,7 +224,7 @@ class AlignRaster(CarbonAlgorithm):
         self.addParameter(QgsProcessingParameterEnum("METHOD", "Rééchantillonnage",
                                                      ["Plus proche voisin (classes)", "Bilinéaire", "Cubique", "Moyenne", "Mode"],
                                                      defaultValue=1))
-        self.addParameter(QgsProcessingParameterNumber("BAND", "Bande", QgsProcessingParameterNumber.Integer, 1, minValue=1))
+        self.addParameter(QgsProcessingParameterNumber("BAND", "Bande", QgsProcessingParameterNumber.Type.Integer, 1, minValue=1))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT", "Raster aligné"))
 
     def processAlgorithm(self, parameters, context, feedback):

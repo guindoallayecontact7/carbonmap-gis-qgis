@@ -87,9 +87,9 @@ class ForestCover(CarbonAlgorithm):
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterRasterLayer("INPUT", "Indice ou carte d'occupation du sol"))
         self.addParameter(QgsProcessingParameterEnum("MODE", "Méthode", ["Seuil sur indice", "Codes de classes"], defaultValue=0))
-        self.addParameter(QgsProcessingParameterNumber("THRESHOLD", "Seuil (-1 = Otsu automatique)", QgsProcessingParameterNumber.Double, -1.0))
+        self.addParameter(QgsProcessingParameterNumber("THRESHOLD", "Seuil (-1 = Otsu automatique)", QgsProcessingParameterNumber.Type.Double, -1.0))
         self.addParameter(QgsProcessingParameterString("CODES", "Codes forestiers (mode classes)", "10;95", optional=True))
-        self.addParameter(QgsProcessingParameterNumber("MMU_HA", "Unité minimale de cartographie (ha)", QgsProcessingParameterNumber.Double, 0.5, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("MMU_HA", "Unité minimale de cartographie (ha)", QgsProcessingParameterNumber.Type.Double, 0.5, minValue=0))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT", "Masque forestier"))
 
     def processAlgorithm(self, parameters, context, feedback):
@@ -142,11 +142,11 @@ class ForestChange(CarbonAlgorithm):
         self.addParameter(QgsProcessingParameterRasterLayer("FOREST2", "Masque forestier date 2"))
         self.addParameter(QgsProcessingParameterRasterLayer("INDEX1", "Indice date 1 (optionnel)", optional=True))
         self.addParameter(QgsProcessingParameterRasterLayer("INDEX2", "Indice date 2 (optionnel)", optional=True))
-        self.addParameter(QgsProcessingParameterNumber("YEAR1", "Année date 1", QgsProcessingParameterNumber.Integer, 2018))
-        self.addParameter(QgsProcessingParameterNumber("YEAR2", "Année date 2", QgsProcessingParameterNumber.Integer, 2024))
-        self.addParameter(QgsProcessingParameterNumber("DROP", "Baisse d'indice signalant une dégradation", QgsProcessingParameterNumber.Double, 0.10, minValue=0))
-        self.addParameter(QgsProcessingParameterNumber("RISE", "Hausse d'indice signalant une amélioration", QgsProcessingParameterNumber.Double, 0.10, minValue=0))
-        self.addParameter(QgsProcessingParameterNumber("MMU_HA", "Unité minimale de changement (ha)", QgsProcessingParameterNumber.Double, 0.5, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("YEAR1", "Année date 1", QgsProcessingParameterNumber.Type.Integer, 2018))
+        self.addParameter(QgsProcessingParameterNumber("YEAR2", "Année date 2", QgsProcessingParameterNumber.Type.Integer, 2024))
+        self.addParameter(QgsProcessingParameterNumber("DROP", "Baisse d'indice signalant une dégradation", QgsProcessingParameterNumber.Type.Double, 0.10, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("RISE", "Hausse d'indice signalant une amélioration", QgsProcessingParameterNumber.Type.Double, 0.10, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("MMU_HA", "Unité minimale de changement (ha)", QgsProcessingParameterNumber.Type.Double, 0.5, minValue=0))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT", "Changements forestiers"))
         self.addParameter(QgsProcessingParameterFileDestination("TABLE", "Tableau des surfaces (CSV)", "CSV (*.csv)", optional=True))
 
@@ -228,7 +228,7 @@ class TemporalTrend(CarbonAlgorithm):
                 "Indiquer les années dans l'ordre des couches (ex. 2016,2018,2020,2022,2024).")
 
     def initAlgorithm(self, config=None):
-        self.addParameter(QgsProcessingParameterMultipleLayers("LAYERS", "Rasters d'indice (ordre chronologique)", QgsProcessing.TypeRaster))
+        self.addParameter(QgsProcessingParameterMultipleLayers("LAYERS", "Rasters d'indice (ordre chronologique)", QgsProcessing.SourceType.TypeRaster))
         self.addParameter(QgsProcessingParameterString("YEARS", "Années (séparées par des virgules)"))
         self.addParameter(QgsProcessingParameterRasterDestination("SLOPE", "Pente de Sen (/an)"))
         self.addParameter(QgsProcessingParameterRasterDestination("TAU", "Tau de Kendall", optional=True))

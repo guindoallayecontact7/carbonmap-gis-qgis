@@ -72,8 +72,8 @@ def apply_style(layer, key, labels=None, symmetric=False):
         layer.setRenderer(r)
     else:
         colors = RAMPS.get(key, RAMPS["carbon"])
-        stats = layer.dataProvider().bandStatistics(1, QgsRasterBandStats.Min | QgsRasterBandStats.Max |
-                                                    QgsRasterBandStats.Mean | QgsRasterBandStats.StdDev)
+        stats = layer.dataProvider().bandStatistics(1, QgsRasterBandStats.Stats.Min | QgsRasterBandStats.Stats.Max |
+                                                    QgsRasterBandStats.Stats.Mean | QgsRasterBandStats.Stats.StdDev)
         lo = stats.mean - 2 * stats.stdDev
         hi = stats.mean + 2 * stats.stdDev
         lo = max(lo, stats.minimumValue)
@@ -89,7 +89,7 @@ def apply_style(layer, key, labels=None, symmetric=False):
             v = lo + (hi - lo) * i / (n - 1)
             items.append(QgsColorRampShader.ColorRampItem(v, QColor(c), "{:.3g}".format(v)))
         fn = QgsColorRampShader(lo, hi)
-        fn.setColorRampType(QgsColorRampShader.Interpolated)
+        fn.setColorRampType(QgsColorRampShader.Type.Interpolated)
         fn.setColorRampItemList(items)
         sh = QgsRasterShader()
         sh.setRasterShaderFunction(fn)

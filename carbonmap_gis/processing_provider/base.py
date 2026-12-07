@@ -154,7 +154,7 @@ def vector_file_source(layer, context):
     opts = QgsVectorFileWriter.SaveVectorOptions()
     opts.driverName = "GPKG"
     res = QgsVectorFileWriter.writeAsVectorFormatV3(layer, tmp, context.transformContext(), opts)
-    if res[0] != QgsVectorFileWriter.NoError:
+    if res[0] != QgsVectorFileWriter.WriterError.NoError:
         raise QgsProcessingException("Export temporaire impossible : {}".format(res[1]))
     return tmp
 
@@ -196,5 +196,5 @@ def parse_numbers(text):
     return vals
 
 
-SOURCE_TYPES_POLY = [QgsProcessing.TypeVectorPolygon]
-SOURCE_TYPES_POINT = [QgsProcessing.TypeVectorPoint]
+SOURCE_TYPES_POLY = [QgsProcessing.SourceType.TypeVectorPolygon]
+SOURCE_TYPES_POINT = [QgsProcessing.SourceType.TypeVectorPoint]

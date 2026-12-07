@@ -64,7 +64,7 @@ class StockChange(CarbonAlgorithm):
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterRasterLayer("C1", "Carbone date 1 (t C/ha)"))
         self.addParameter(QgsProcessingParameterRasterLayer("C2", "Carbone date 2 (t C/ha)"))
-        self.addParameter(QgsProcessingParameterNumber("YEARS", "Durée de la période (années)", QgsProcessingParameterNumber.Double, 5, minValue=0.1))
+        self.addParameter(QgsProcessingParameterNumber("YEARS", "Durée de la période (années)", QgsProcessingParameterNumber.Type.Double, 5, minValue=0.1))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT", "Variation annuelle (t CO2e/ha/an)"))
 
     def processAlgorithm(self, parameters, context, feedback):
@@ -100,7 +100,7 @@ class DeforestationEmissions(CarbonAlgorithm):
         self.addParameter(QgsProcessingParameterRasterLayer("CHANGE", "Carte des changements forestiers"))
         self.addParameter(QgsProcessingParameterRasterLayer("C1", "Carbone date 1 (t C/ha)"))
         self.addParameter(QgsProcessingParameterRasterLayer("C2", "Carbone date 2 (t C/ha, optionnel)", optional=True))
-        self.addParameter(QgsProcessingParameterNumber("C_AFTER", "Carbone résiduel après déforestation (t C/ha)", QgsProcessingParameterNumber.Double, 0.0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("C_AFTER", "Carbone résiduel après déforestation (t C/ha)", QgsProcessingParameterNumber.Type.Double, 0.0, minValue=0))
         self.addParameter(QgsProcessingParameterBoolean("DEGRADATION", "Inclure la dégradation (code 3, nécessite C date 2)", True))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT", "Émissions (t CO2e/ha)"))
 
@@ -148,8 +148,8 @@ class SequestrationPotential(CarbonAlgorithm):
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterRasterLayer("CURRENT", "Carbone actuel (t C/ha)"))
         self.addParameter(QgsProcessingParameterRasterLayer("REFERENCE", "Carbone de référence (raster, optionnel)", optional=True))
-        self.addParameter(QgsProcessingParameterNumber("REF_VALUE", "Carbone de référence constant (t C/ha)", QgsProcessingParameterNumber.Double, 60.0, minValue=0))
-        self.addParameter(QgsProcessingParameterNumber("MATURITY", "Durée pour atteindre la référence (ans, 0 = non calculé)", QgsProcessingParameterNumber.Double, 20, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("REF_VALUE", "Carbone de référence constant (t C/ha)", QgsProcessingParameterNumber.Type.Double, 60.0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("MATURITY", "Durée pour atteindre la référence (ans, 0 = non calculé)", QgsProcessingParameterNumber.Type.Double, 20, minValue=0))
         self.addParameter(QgsProcessingParameterRasterLayer("LANDCOVER", "Occupation du sol (exclusions, optionnel)", optional=True))
         self.addParameter(QgsProcessingParameterString("EXCLUDE", "Codes exclus", "50;80", optional=True))
         _add_class_params(self)
@@ -211,7 +211,7 @@ class PriorityMCDA(CarbonAlgorithm):
                 "(< 0,10). Masque d'exclusion optionnel (1 = exclu). Sorties : score 0-1 et 5 niveaux de priorité.")
 
     def initAlgorithm(self, config=None):
-        self.addParameter(QgsProcessingParameterMultipleLayers("CRITERIA", "Critères (rasters)", QgsProcessing.TypeRaster))
+        self.addParameter(QgsProcessingParameterMultipleLayers("CRITERIA", "Critères (rasters)", QgsProcessing.SourceType.TypeRaster))
         self.addParameter(QgsProcessingParameterString("DIRECTIONS", "Sens des critères (+ ou -, séparés par des virgules)", "+"))
         self.addParameter(QgsProcessingParameterEnum("WEIGHT_MODE", "Pondération", ["Poids directs", "Matrice AHP"], defaultValue=0))
         self.addParameter(QgsProcessingParameterString("WEIGHTS", "Poids ou matrice AHP", "1"))
@@ -278,11 +278,11 @@ class CarbonLossRisk(CarbonAlgorithm):
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterRasterLayer("CHANGE", "Carte des changements forestiers"))
         self.addParameter(QgsProcessingParameterRasterLayer("CARBON", "Carbone (t C/ha, optionnel)", optional=True))
-        self.addParameter(QgsProcessingParameterFeatureSource("ROADS", "Routes et pistes (optionnel)", [QgsProcessing.TypeVectorLine], optional=True))
-        self.addParameter(QgsProcessingParameterFeatureSource("VILLAGES", "Villages / localités (optionnel)", [QgsProcessing.TypeVectorPoint, QgsProcessing.TypeVectorPolygon], optional=True))
-        self.addParameter(QgsProcessingParameterNumber("HALF_DEFO", "Demi-distance déforestation (m)", QgsProcessingParameterNumber.Double, 1000, minValue=1))
-        self.addParameter(QgsProcessingParameterNumber("HALF_ROAD", "Demi-distance routes (m)", QgsProcessingParameterNumber.Double, 2000, minValue=1))
-        self.addParameter(QgsProcessingParameterNumber("HALF_VILLAGE", "Demi-distance villages (m)", QgsProcessingParameterNumber.Double, 3000, minValue=1))
+        self.addParameter(QgsProcessingParameterFeatureSource("ROADS", "Routes et pistes (optionnel)", [QgsProcessing.SourceType.TypeVectorLine], optional=True))
+        self.addParameter(QgsProcessingParameterFeatureSource("VILLAGES", "Villages / localités (optionnel)", [QgsProcessing.SourceType.TypeVectorPoint, QgsProcessing.SourceType.TypeVectorPolygon], optional=True))
+        self.addParameter(QgsProcessingParameterNumber("HALF_DEFO", "Demi-distance déforestation (m)", QgsProcessingParameterNumber.Type.Double, 1000, minValue=1))
+        self.addParameter(QgsProcessingParameterNumber("HALF_ROAD", "Demi-distance routes (m)", QgsProcessingParameterNumber.Type.Double, 2000, minValue=1))
+        self.addParameter(QgsProcessingParameterNumber("HALF_VILLAGE", "Demi-distance villages (m)", QgsProcessingParameterNumber.Type.Double, 3000, minValue=1))
         self.addParameter(QgsProcessingParameterString("WEIGHTS", "Poids déforestation, routes, villages", "0.5,0.25,0.25"))
         _add_class_params(self)
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT", "Indice de risque (0-1)"))

@@ -37,8 +37,8 @@ class UnsupervisedClassification(CarbonAlgorithm):
                 "Toutes les bandes des rasters fournis sont utilisées comme variables.")
 
     def initAlgorithm(self, config=None):
-        self.addParameter(QgsProcessingParameterMultipleLayers("INPUTS", "Rasters (bandes ou indices)", QgsProcessing.TypeRaster))
-        self.addParameter(QgsProcessingParameterNumber("K", "Nombre de classes", QgsProcessingParameterNumber.Integer, 6, minValue=2, maxValue=30))
+        self.addParameter(QgsProcessingParameterMultipleLayers("INPUTS", "Rasters (bandes ou indices)", QgsProcessing.SourceType.TypeRaster))
+        self.addParameter(QgsProcessingParameterNumber("K", "Nombre de classes", QgsProcessingParameterNumber.Type.Integer, 6, minValue=2, maxValue=30))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT", "Classes"))
 
     def processAlgorithm(self, parameters, context, feedback):
@@ -74,14 +74,14 @@ class SupervisedClassification(CarbonAlgorithm):
                 "recommandée pour un rapport MRV.")
 
     def initAlgorithm(self, config=None):
-        self.addParameter(QgsProcessingParameterMultipleLayers("INPUTS", "Rasters (bandes ou indices)", QgsProcessing.TypeRaster))
-        self.addParameter(QgsProcessingParameterVectorLayer("TRAINING", "Polygones d'apprentissage", [QgsProcessing.TypeVectorPolygon]))
-        self.addParameter(QgsProcessingParameterField("CLASS_FIELD", "Champ code de classe", parentLayerParameterName="TRAINING", type=QgsProcessingParameterField.Numeric))
+        self.addParameter(QgsProcessingParameterMultipleLayers("INPUTS", "Rasters (bandes ou indices)", QgsProcessing.SourceType.TypeRaster))
+        self.addParameter(QgsProcessingParameterVectorLayer("TRAINING", "Polygones d'apprentissage", [QgsProcessing.SourceType.TypeVectorPolygon]))
+        self.addParameter(QgsProcessingParameterField("CLASS_FIELD", "Champ code de classe", parentLayerParameterName="TRAINING", type=QgsProcessingParameterField.DataType.Numeric))
         self.addParameter(QgsProcessingParameterField("NAME_FIELD", "Champ nom de classe (optionnel)", parentLayerParameterName="TRAINING", optional=True))
         self.addParameter(QgsProcessingParameterEnum("METHOD", "Méthode", ["Forêt aléatoire (scikit-learn)", "Distance minimale"], defaultValue=0))
-        self.addParameter(QgsProcessingParameterNumber("TEST", "Part des polygones réservée à la validation", QgsProcessingParameterNumber.Double, 0.3, minValue=0, maxValue=0.9))
-        self.addParameter(QgsProcessingParameterNumber("TREES", "Nombre d'arbres", QgsProcessingParameterNumber.Integer, 200, minValue=10))
-        self.addParameter(QgsProcessingParameterNumber("MAX_SAMPLES", "Pixels d'apprentissage maximum par classe", QgsProcessingParameterNumber.Integer, 5000, minValue=50))
+        self.addParameter(QgsProcessingParameterNumber("TEST", "Part des polygones réservée à la validation", QgsProcessingParameterNumber.Type.Double, 0.3, minValue=0, maxValue=0.9))
+        self.addParameter(QgsProcessingParameterNumber("TREES", "Nombre d'arbres", QgsProcessingParameterNumber.Type.Integer, 200, minValue=10))
+        self.addParameter(QgsProcessingParameterNumber("MAX_SAMPLES", "Pixels d'apprentissage maximum par classe", QgsProcessingParameterNumber.Type.Integer, 5000, minValue=50))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT", "Carte des formations végétales"))
         self.addParameter(QgsProcessingParameterFileDestination("REPORT", "Rapport de validation (HTML)", "HTML (*.html)", optional=True))
 
@@ -198,13 +198,13 @@ class BiomassModel(CarbonAlgorithm):
     MODELS = ["auto"] + biomass_model.MODELS
 
     def initAlgorithm(self, config=None):
-        self.addParameter(QgsProcessingParameterFeatureSource("PLOTS", "Placettes (points ou polygones)", [QgsProcessing.TypeVectorPoint, QgsProcessing.TypeVectorPolygon]))
-        self.addParameter(QgsProcessingParameterField("AGB_FIELD", "Champ AGB mesurée (t/ha)", parentLayerParameterName="PLOTS", type=QgsProcessingParameterField.Numeric, defaultValue="agb_t_ha"))
-        self.addParameter(QgsProcessingParameterMultipleLayers("PREDICTORS", "Prédicteurs (rasters)", QgsProcessing.TypeRaster))
+        self.addParameter(QgsProcessingParameterFeatureSource("PLOTS", "Placettes (points ou polygones)", [QgsProcessing.SourceType.TypeVectorPoint, QgsProcessing.SourceType.TypeVectorPolygon]))
+        self.addParameter(QgsProcessingParameterField("AGB_FIELD", "Champ AGB mesurée (t/ha)", parentLayerParameterName="PLOTS", type=QgsProcessingParameterField.DataType.Numeric, defaultValue="agb_t_ha"))
+        self.addParameter(QgsProcessingParameterMultipleLayers("PREDICTORS", "Prédicteurs (rasters)", QgsProcessing.SourceType.TypeRaster))
         self.addParameter(QgsProcessingParameterEnum("MODEL", "Modèle", ["Automatique (meilleur RMSE en validation croisée)"] +
                                                      [biomass_model.MODEL_LABELS[m] for m in biomass_model.MODELS], defaultValue=0))
-        self.addParameter(QgsProcessingParameterNumber("FOLDS", "Nombre de blocs de validation croisée", QgsProcessingParameterNumber.Integer, 5, minValue=2))
-        self.addParameter(QgsProcessingParameterNumber("MAX_AGB", "AGB maximale admise (t/ha)", QgsProcessingParameterNumber.Double, 600, minValue=1))
+        self.addParameter(QgsProcessingParameterNumber("FOLDS", "Nombre de blocs de validation croisée", QgsProcessingParameterNumber.Type.Integer, 5, minValue=2))
+        self.addParameter(QgsProcessingParameterNumber("MAX_AGB", "AGB maximale admise (t/ha)", QgsProcessingParameterNumber.Type.Double, 600, minValue=1))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT", "Biomasse aérienne estimée (t/ha)"))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT_SD", "Incertitude (écart-type, forêt aléatoire)", optional=True))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT_EXTRAP", "Masque d'extrapolation", optional=True))

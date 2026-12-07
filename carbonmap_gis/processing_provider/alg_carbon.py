@@ -38,32 +38,33 @@ class InventoryPlots(CarbonAlgorithm):
 
     def initAlgorithm(self, config=None):
         up = user_params()
-        self.addParameter(QgsProcessingParameterFeatureSource("TREES", "Table des arbres", [QgsProcessing.TypeVector]))
+        self.addParameter(QgsProcessingParameterFeatureSource("TREES", "Table des arbres", [QgsProcessing.SourceType.TypeVector]))
         self.addParameter(QgsProcessingParameterField("PLOT_FIELD", "Champ identifiant de placette", parentLayerParameterName="TREES"))
         self.addParameter(QgsProcessingParameterField("DBH_FIELD", "Champ DHP (cm)", parentLayerParameterName="TREES",
-                                                      type=QgsProcessingParameterField.Numeric))
+                                                      type=QgsProcessingParameterField.DataType.Numeric))
         self.addParameter(QgsProcessingParameterField("H_FIELD", "Champ hauteur (m)", parentLayerParameterName="TREES",
-                                                      type=QgsProcessingParameterField.Numeric, optional=True))
+                                                      type=QgsProcessingParameterField.DataType.Numeric, optional=True))
         self.addParameter(QgsProcessingParameterField("RHO_FIELD", "Champ densité du bois (g/cm3)", parentLayerParameterName="TREES",
-                                                      type=QgsProcessingParameterField.Numeric, optional=True))
+                                                      type=QgsProcessingParameterField.DataType.Numeric, optional=True))
         self.addParameter(QgsProcessingParameterEnum("EQUATION", "Équation allométrique",
                                                      [allometry.EQUATIONS[k][2] for k in allometry.EQUATIONS] + ["Équation personnalisée"],
                                                      defaultValue=0))
         self.addParameter(QgsProcessingParameterString("CUSTOM", "Équation personnalisée (kg ; variables D, H, rho, E)", optional=True,
                                                        defaultValue="0.0673*(rho*D^2*H)^0.976"))
-        self.addParameter(QgsProcessingParameterNumber("E", "Indice de stress E (Chave 2014 éq. 7)", QgsProcessingParameterNumber.Double, 0.0))
-        self.addParameter(QgsProcessingParameterNumber("RHO_DEFAULT", "Densité du bois par défaut (g/cm3)", QgsProcessingParameterNumber.Double, float(up["wood_density_default"]["value"]), minValue=0.1, maxValue=1.5))
-        self.addParameter(QgsProcessingParameterNumber("MIN_DBH", "DHP minimal inventorié (cm)", QgsProcessingParameterNumber.Double, 5.0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("E", "Indice de stress E (Chave 2014 éq. 7)", QgsProcessingParameterNumber.Type.Double, 0.0))
+        self.addParameter(QgsProcessingParameterNumber("RHO_DEFAULT", "Densité du bois par défaut (g/cm3)",
+                                                       QgsProcessingParameterNumber.Type.Double, float(up["wood_density_default"]["value"]), minValue=0.1, maxValue=1.5))
+        self.addParameter(QgsProcessingParameterNumber("MIN_DBH", "DHP minimal inventorié (cm)", QgsProcessingParameterNumber.Type.Double, 5.0, minValue=0))
         self.addParameter(QgsProcessingParameterBoolean("FIT_HD", "Estimer les hauteurs manquantes (modèle H-D)", True))
-        self.addParameter(QgsProcessingParameterNumber("PLOT_AREA", "Surface d'une placette (ha)", QgsProcessingParameterNumber.Double, 0.1, minValue=0.0001))
-        self.addParameter(QgsProcessingParameterNumber("RS_RATIO", "Ratio racines/tiges", QgsProcessingParameterNumber.Double, 0.24, minValue=0, maxValue=2))
-        self.addParameter(QgsProcessingParameterNumber("CF", "Fraction de carbone", QgsProcessingParameterNumber.Double, float(up["carbon_fraction"]["value"]), minValue=0.3, maxValue=0.6))
-        self.addParameter(QgsProcessingParameterNumber("TARGET_U", "Précision cible (% de la moyenne, IC 95 %)", QgsProcessingParameterNumber.Double, 10.0, minValue=1))
+        self.addParameter(QgsProcessingParameterNumber("PLOT_AREA", "Surface d'une placette (ha)", QgsProcessingParameterNumber.Type.Double, 0.1, minValue=0.0001))
+        self.addParameter(QgsProcessingParameterNumber("RS_RATIO", "Ratio racines/tiges", QgsProcessingParameterNumber.Type.Double, 0.24, minValue=0, maxValue=2))
+        self.addParameter(QgsProcessingParameterNumber("CF", "Fraction de carbone", QgsProcessingParameterNumber.Type.Double, float(up["carbon_fraction"]["value"]), minValue=0.3, maxValue=0.6))
+        self.addParameter(QgsProcessingParameterNumber("TARGET_U", "Précision cible (% de la moyenne, IC 95 %)", QgsProcessingParameterNumber.Type.Double, 10.0, minValue=1))
         self.addParameter(QgsProcessingParameterFeatureSource("PLOTS", "Couche des placettes (géométrie, optionnel)",
-                                                              [QgsProcessing.TypeVectorPoint, QgsProcessing.TypeVectorPolygon], optional=True))
+                                                              [QgsProcessing.SourceType.TypeVectorPoint, QgsProcessing.SourceType.TypeVectorPolygon], optional=True))
         self.addParameter(QgsProcessingParameterField("PLOTS_ID", "Champ identifiant dans la couche des placettes", parentLayerParameterName="PLOTS", optional=True))
         self.addParameter(QgsProcessingParameterField("PLOTS_AREA", "Champ surface (ha) dans la couche des placettes", parentLayerParameterName="PLOTS",
-                                                      type=QgsProcessingParameterField.Numeric, optional=True))
+                                                      type=QgsProcessingParameterField.DataType.Numeric, optional=True))
         self.addParameter(QgsProcessingParameterFeatureSink("OUTPUT", "Résultats par placette"))
         self.addParameter(QgsProcessingParameterFileDestination("TREES_OUT", "Détail par arbre (CSV)", "CSV (*.csv)", optional=True, createByDefault=False))
         self.addParameter(QgsProcessingParameterFileDestination("REPORT", "Rapport HTML", "HTML (*.html)", optional=True))
@@ -128,7 +129,7 @@ class InventoryPlots(CarbonAlgorithm):
             fields.append(QgsField(name, QVariant.Double))
         fields.append(QgsField("n_trees", QVariant.Int))
         fields.append(QgsField("source", QVariant.String))
-        wkb = plots_src.wkbType() if plots_src is not None else QgsWkbTypes.NoGeometry
+        wkb = plots_src.wkbType() if plots_src is not None else QgsWkbTypes.Type.NoGeometry
         crs = plots_src.sourceCrs() if plots_src is not None else None
         sink, dest = self.parameterAsSink(parameters, "OUTPUT", context, fields, wkb, crs) if crs else \
             self.parameterAsSink(parameters, "OUTPUT", context, fields, wkb)
@@ -143,7 +144,7 @@ class InventoryPlots(CarbonAlgorithm):
                     missing_geom += 1
                 else:
                     f.setGeometry(g)
-            sink.addFeature(f, QgsFeatureSink.FastInsert)
+            sink.addFeature(f, QgsFeatureSink.Flag.FastInsert)
         if missing_geom:
             feedback.pushWarning("{} placettes sans géométrie correspondante dans la couche des placettes.".format(missing_geom))
         stats = {k: inventory.sample_statistics([p[k] for p in plots]) for k in ("agb_t_ha", "carbon_t_ha", "co2e_t_ha")}
@@ -228,21 +229,21 @@ class CarbonStock(CarbonAlgorithm):
         up = user_params()
         self.addParameter(QgsProcessingParameterRasterLayer("AGB", "Biomasse aérienne (t ms/ha)"))
         self.addParameter(QgsProcessingParameterEnum("BGB_METHOD", "Biomasse souterraine", self.BGB, defaultValue=2))
-        self.addParameter(QgsProcessingParameterNumber("RS_RATIO", "Ratio racines/tiges (méthode constante)", QgsProcessingParameterNumber.Double, 0.24, minValue=0, maxValue=2))
+        self.addParameter(QgsProcessingParameterNumber("RS_RATIO", "Ratio racines/tiges (méthode constante)", QgsProcessingParameterNumber.Type.Double, 0.24, minValue=0, maxValue=2))
         self.addParameter(QgsProcessingParameterEnum("ZONE", "Zone écologique (ratios GIEC)", [ZONE_LABELS.get(z, z) for z in ZONES], defaultValue=ZONES.index("tropical_dry") if "tropical_dry" in ZONES else 0))
         self.addParameter(QgsProcessingParameterEnum("SOC_METHOD", "Carbone organique du sol", self.SOC, defaultValue=0))
         self.addParameter(QgsProcessingParameterRasterLayer("SOC_RASTER", "Raster de COS (t C/ha, 0-30 cm)", optional=True))
-        self.addParameter(QgsProcessingParameterNumber("SOC_REF", "COSref (t C/ha)", QgsProcessingParameterNumber.Double, 19.0, minValue=0))
-        self.addParameter(QgsProcessingParameterNumber("F_LU", "Facteur d'usage FLU", QgsProcessingParameterNumber.Double, 1.0, minValue=0))
-        self.addParameter(QgsProcessingParameterNumber("F_MG", "Facteur de gestion FMG", QgsProcessingParameterNumber.Double, 1.0, minValue=0))
-        self.addParameter(QgsProcessingParameterNumber("F_I", "Facteur d'apports FI", QgsProcessingParameterNumber.Double, 1.0, minValue=0))
-        self.addParameter(QgsProcessingParameterNumber("DEADWOOD", "Bois mort (fraction de l'AGB)", QgsProcessingParameterNumber.Double, 0.0, minValue=0, maxValue=1))
-        self.addParameter(QgsProcessingParameterNumber("LITTER", "Litière (fraction de l'AGB)", QgsProcessingParameterNumber.Double, 0.0, minValue=0, maxValue=1))
-        self.addParameter(QgsProcessingParameterNumber("CF", "Fraction de carbone", QgsProcessingParameterNumber.Double, float(up["carbon_fraction"]["value"]), minValue=0.3, maxValue=0.6))
-        self.addParameter(QgsProcessingParameterNumber("U_AGB", "Incertitude AGB (%, IC 95 %)", QgsProcessingParameterNumber.Double, 20.0, minValue=0))
-        self.addParameter(QgsProcessingParameterNumber("U_BGB", "Incertitude ratio BGB (%)", QgsProcessingParameterNumber.Double, 30.0, minValue=0))
-        self.addParameter(QgsProcessingParameterNumber("U_CF", "Incertitude fraction de carbone (%)", QgsProcessingParameterNumber.Double, 4.0, minValue=0))
-        self.addParameter(QgsProcessingParameterNumber("U_SOC", "Incertitude COS (%)", QgsProcessingParameterNumber.Double, 40.0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("SOC_REF", "COSref (t C/ha)", QgsProcessingParameterNumber.Type.Double, 19.0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("F_LU", "Facteur d'usage FLU", QgsProcessingParameterNumber.Type.Double, 1.0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("F_MG", "Facteur de gestion FMG", QgsProcessingParameterNumber.Type.Double, 1.0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("F_I", "Facteur d'apports FI", QgsProcessingParameterNumber.Type.Double, 1.0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("DEADWOOD", "Bois mort (fraction de l'AGB)", QgsProcessingParameterNumber.Type.Double, 0.0, minValue=0, maxValue=1))
+        self.addParameter(QgsProcessingParameterNumber("LITTER", "Litière (fraction de l'AGB)", QgsProcessingParameterNumber.Type.Double, 0.0, minValue=0, maxValue=1))
+        self.addParameter(QgsProcessingParameterNumber("CF", "Fraction de carbone", QgsProcessingParameterNumber.Type.Double, float(up["carbon_fraction"]["value"]), minValue=0.3, maxValue=0.6))
+        self.addParameter(QgsProcessingParameterNumber("U_AGB", "Incertitude AGB (%, IC 95 %)", QgsProcessingParameterNumber.Type.Double, 20.0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("U_BGB", "Incertitude ratio BGB (%)", QgsProcessingParameterNumber.Type.Double, 30.0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("U_CF", "Incertitude fraction de carbone (%)", QgsProcessingParameterNumber.Type.Double, 4.0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("U_SOC", "Incertitude COS (%)", QgsProcessingParameterNumber.Type.Double, 40.0, minValue=0))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT", "Densité de carbone total (t C/ha)"))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT_CO2", "CO2e (t CO2e/ha)", optional=True))
         self.addParameter(QgsProcessingParameterRasterDestination("OUTPUT_POOLS", "Réservoirs détaillés (multibande)", optional=True, createByDefault=False))

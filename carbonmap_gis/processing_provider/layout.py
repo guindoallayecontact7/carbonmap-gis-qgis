@@ -32,8 +32,8 @@ def _label(layout, text, x, y, w, h, size=10, bold=False, color="#222222"):
         lab.setFont(f)
         lab.setFontColor(QColor(color))
     layout.addLayoutItem(lab)
-    lab.attemptMove(QgsLayoutPoint(x, y, QgsUnitTypes.LayoutMillimeters))
-    lab.attemptResize(QgsLayoutSize(w, h, QgsUnitTypes.LayoutMillimeters))
+    lab.attemptMove(QgsLayoutPoint(x, y, QgsUnitTypes.LayoutUnit.LayoutMillimeters))
+    lab.attemptResize(QgsLayoutSize(w, h, QgsUnitTypes.LayoutUnit.LayoutMillimeters))
     return lab
 
 
@@ -43,7 +43,7 @@ def outline_copies(layers):
 
     out = []
     for lyr in layers:
-        if isinstance(lyr, QgsVectorLayer) and lyr.geometryType() == QgsWkbTypes.PolygonGeometry:
+        if isinstance(lyr, QgsVectorLayer) and lyr.geometryType() == QgsWkbTypes.GeometryType.PolygonGeometry:
             c = lyr.clone()
             sym = QgsFillSymbol.createSimple({"color": "0,0,0,0", "outline_color": "35,35,35,255", "outline_width": "0.5"})
             c.setRenderer(QgsSingleSymbolRenderer(sym))
@@ -74,8 +74,8 @@ def build_map_layout(layers, title, subtitle="", extent=None, project=None, sour
     mp.setFrameEnabled(True)
     mp.setLayers(layers)
     layout.addLayoutItem(mp)
-    mp.attemptMove(QgsLayoutPoint(10, 24, QgsUnitTypes.LayoutMillimeters))
-    mp.attemptResize(QgsLayoutSize(pw - 25 - legend_w, ph - 46, QgsUnitTypes.LayoutMillimeters))
+    mp.attemptMove(QgsLayoutPoint(10, 24, QgsUnitTypes.LayoutUnit.LayoutMillimeters))
+    mp.attemptResize(QgsLayoutSize(pw - 25 - legend_w, ph - 46, QgsUnitTypes.LayoutUnit.LayoutMillimeters))
     ext = extent
     if ext is None:
         ext = QgsRectangle()
@@ -108,7 +108,7 @@ def build_map_layout(layers, title, subtitle="", extent=None, project=None, sour
     leg.setSymbolHeight(4)
     leg.setWrapString("|")
     layout.addLayoutItem(leg)
-    leg.attemptMove(QgsLayoutPoint(pw - 10 - legend_w, 24, QgsUnitTypes.LayoutMillimeters))
+    leg.attemptMove(QgsLayoutPoint(pw - 10 - legend_w, 24, QgsUnitTypes.LayoutUnit.LayoutMillimeters))
     leg.adjustBoxSize()
     sb = QgsLayoutItemScaleBar(layout)
     sb.setStyle("Single Box")
@@ -117,14 +117,14 @@ def build_map_layout(layers, title, subtitle="", extent=None, project=None, sour
     sb.setNumberOfSegments(3)
     sb.setNumberOfSegmentsLeft(0)
     layout.addLayoutItem(sb)
-    sb.attemptMove(QgsLayoutPoint(14, ph - 32, QgsUnitTypes.LayoutMillimeters))
+    sb.attemptMove(QgsLayoutPoint(14, ph - 32, QgsUnitTypes.LayoutUnit.LayoutMillimeters))
     north = os.path.join(QgsApplication.svgPaths()[0] if QgsApplication.svgPaths() else "", "arrows", "NorthArrow_02.svg")
     if os.path.isfile(north):
         pic = QgsLayoutItemPicture(layout)
         pic.setPicturePath(north)
         layout.addLayoutItem(pic)
-        pic.attemptMove(QgsLayoutPoint(pw - 25 - legend_w - 4, 28, QgsUnitTypes.LayoutMillimeters))
-        pic.attemptResize(QgsLayoutSize(10, 14, QgsUnitTypes.LayoutMillimeters))
+        pic.attemptMove(QgsLayoutPoint(pw - 25 - legend_w - 4, 28, QgsUnitTypes.LayoutUnit.LayoutMillimeters))
+        pic.attemptResize(QgsLayoutSize(10, 14, QgsUnitTypes.LayoutUnit.LayoutMillimeters))
     foot = "{}  |  SCR : {}  |  Produit avec CARBONMAP GIS le {}".format(
         source_text or "Sources : voir le rapport", mp.crs().authid(), datetime.date.today().strftime("%d/%m/%Y"))
     _label(layout, foot, 10, ph - 19, pw - 20, 5, 7, False, "#555555")
@@ -143,7 +143,7 @@ def export_layout(layout, path, dpi=200):
         s.dpi = dpi
         s.rasterizeWholeImage = False
         res = exp.exportToPdf(path, s)
-    if res != QgsLayoutExporter.Success:
+    if res != QgsLayoutExporter.ExportResult.Success:
         raise RuntimeError("Export de la mise en page impossible (code {}).".format(res))
     return path
 
@@ -153,13 +153,13 @@ def html_to_pdf(html, path):
     doc = QTextDocument()
     doc.setHtml(html)
     writer = QPdfWriter(path)
-    writer.setPageSize(QPageSize(QPageSize.A4))
+    writer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
     writer.setResolution(150)
     try:
         from qgis.PyQt.QtCore import QMarginsF
         from qgis.PyQt.QtGui import QPageLayout
 
-        writer.setPageMargins(QMarginsF(15, 15, 15, 15), QPageLayout.Millimeter)
+        writer.setPageMargins(QMarginsF(15, 15, 15, 15), QPageLayout.Unit.Millimeter)
     except Exception as exc:  # noqa: BLE001 - marges par défaut de Qt si l'API diffère
         QgsMessageLog.logMessage("Marges PDF non appliquées : {}".format(exc), "CARBONMAP GIS", Qgis.MessageLevel.Warning)
     doc.setPageSize(QSizeF(writer.width(), writer.height()))

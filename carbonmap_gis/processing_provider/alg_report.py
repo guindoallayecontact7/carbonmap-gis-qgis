@@ -29,16 +29,16 @@ class MapReport(CarbonAlgorithm):
                 "personnalisé, ouvrir ensuite le gestionnaire de mises en page de QGIS.")
 
     def flags(self):
-        return super().flags() | QgsProcessingAlgorithm.FlagNoThreading
+        return super().flags() | QgsProcessingAlgorithm.Flag.FlagNoThreading
 
     def initAlgorithm(self, config=None):
-        self.addParameter(QgsProcessingParameterMultipleLayers("LAYERS", "Couches (ordre d'affichage)", QgsProcessing.TypeMapLayer))
+        self.addParameter(QgsProcessingParameterMultipleLayers("LAYERS", "Couches (ordre d'affichage)", QgsProcessing.SourceType.TypeMapLayer))
         self.addParameter(QgsProcessingParameterString("TITLE", "Titre", "Carte du stock de carbone"))
         self.addParameter(QgsProcessingParameterString("SUBTITLE", "Sous-titre", "", optional=True))
         self.addParameter(QgsProcessingParameterString("SOURCES", "Sources des données", "Sources : Sentinel-2 (ESA/Copernicus), inventaire de terrain", optional=True))
         self.addParameter(QgsProcessingParameterBoolean("LANDSCAPE", "Format paysage", True))
         self.addParameter(QgsProcessingParameterBoolean("OUTLINE", "Polygones en contour seulement (style du projet inchangé)", True))
-        self.addParameter(QgsProcessingParameterNumber("DPI", "Résolution (dpi)", QgsProcessingParameterNumber.Integer, 200, minValue=72, maxValue=600))
+        self.addParameter(QgsProcessingParameterNumber("DPI", "Résolution (dpi)", QgsProcessingParameterNumber.Type.Integer, 200, minValue=72, maxValue=600))
         self.addParameter(QgsProcessingParameterFileDestination("OUTPUT", "Fichier de sortie", "PDF (*.pdf);;PNG (*.png)"))
 
     def processAlgorithm(self, parameters, context, feedback):
@@ -67,11 +67,11 @@ class ProjectReport(CarbonAlgorithm):
                 "valeurs sont des estimations non certifiées.")
 
     def flags(self):
-        return super().flags() | QgsProcessingAlgorithm.FlagNoThreading
+        return super().flags() | QgsProcessingAlgorithm.Flag.FlagNoThreading
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFile("PROJECT", "Fichier projet (projet.json)", extension="json"))
-        self.addParameter(QgsProcessingParameterFile("TRACE", "Dossier des sorties (journal de traçabilité, optionnel)", behavior=QgsProcessingParameterFile.Folder, optional=True))
+        self.addParameter(QgsProcessingParameterFile("TRACE", "Dossier des sorties (journal de traçabilité, optionnel)", behavior=QgsProcessingParameterFile.Behavior.Folder, optional=True))
         self.addParameter(QgsProcessingParameterFileDestination("HTML", "Rapport HTML", "HTML (*.html)"))
         self.addParameter(QgsProcessingParameterFileDestination("PDF", "Rapport PDF", "PDF (*.pdf)", optional=True))
         self.addParameter(QgsProcessingParameterFileDestination("XLSX", "Classeur Excel", "Excel (*.xlsx)", optional=True))

@@ -27,10 +27,10 @@ class ZonalCarbon(CarbonAlgorithm):
                 "zone. Sorties : couche de polygones enrichie et classeur Excel.")
 
     def initAlgorithm(self, config=None):
-        self.addParameter(QgsProcessingParameterVectorLayer("ZONES", "Zones (polygones)", [QgsProcessing.TypeVectorPolygon]))
-        self.addParameter(QgsProcessingParameterMultipleLayers("RASTERS", "Rasters de densité (t/ha)", QgsProcessing.TypeRaster, optional=True))
+        self.addParameter(QgsProcessingParameterVectorLayer("ZONES", "Zones (polygones)", [QgsProcessing.SourceType.TypeVectorPolygon]))
+        self.addParameter(QgsProcessingParameterMultipleLayers("RASTERS", "Rasters de densité (t/ha)", QgsProcessing.SourceType.TypeRaster, optional=True))
         self.addParameter(QgsProcessingParameterRasterLayer("CHANGE", "Carte des changements forestiers (optionnel)", optional=True))
-        self.addParameter(QgsProcessingParameterFeatureSink("OUTPUT", "Zones avec statistiques", QgsProcessing.TypeVectorPolygon))
+        self.addParameter(QgsProcessingParameterFeatureSink("OUTPUT", "Zones avec statistiques", QgsProcessing.SourceType.TypeVectorPolygon))
         self.addParameter(QgsProcessingParameterFileDestination("XLSX", "Classeur Excel", "Excel (*.xlsx)", optional=True))
 
     def processAlgorithm(self, parameters, context, feedback):
@@ -84,7 +84,7 @@ class ZonalCarbon(CarbonAlgorithm):
             nf.setGeometry(f.geometry())
             attrs = f.attributes() + [results[i].get(fields.at(j).name()) for j in range(len(zl.fields()), fields.count())]
             nf.setAttributes(attrs)
-            sink.addFeature(nf, QgsFeatureSink.FastInsert)
+            sink.addFeature(nf, QgsFeatureSink.Flag.FastInsert)
         xlsx = self.parameterAsFileOutput(parameters, "XLSX", context)
         if xlsx:
             reporting.write_xlsx(sheets, xlsx, ["Rasters : " + "; ".join("r{} = {}".format(i + 1, p) for i, p in enumerate(rpaths))])
@@ -103,14 +103,14 @@ class MonitoringRecord(CarbonAlgorithm):
 
     def initAlgorithm(self, config=None):
         self.addParameter(QgsProcessingParameterFile("PROJECT", "Fichier projet (projet.json)", extension="json"))
-        self.addParameter(QgsProcessingParameterNumber("YEAR", "Année de la mesure", QgsProcessingParameterNumber.Integer, 2024))
+        self.addParameter(QgsProcessingParameterNumber("YEAR", "Année de la mesure", QgsProcessingParameterNumber.Type.Integer, 2024))
         self.addParameter(QgsProcessingParameterString("LABEL", "Libellé (ex. référence, suivi 1)", "", optional=True))
-        self.addParameter(QgsProcessingParameterVectorLayer("PERIMETER", "Périmètre (vide = périmètre du projet)", [QgsProcessing.TypeVectorPolygon], optional=True))
+        self.addParameter(QgsProcessingParameterVectorLayer("PERIMETER", "Périmètre (vide = périmètre du projet)", [QgsProcessing.SourceType.TypeVectorPolygon], optional=True))
         self.addParameter(QgsProcessingParameterRasterLayer("FOREST", "Masque forestier (optionnel)", optional=True))
         self.addParameter(QgsProcessingParameterRasterLayer("CARBON", "Carbone (t C/ha, optionnel)", optional=True))
         self.addParameter(QgsProcessingParameterRasterLayer("AGB", "Biomasse aérienne (t/ha, optionnel)", optional=True))
         self.addParameter(QgsProcessingParameterRasterLayer("CHANGE", "Carte des changements (optionnel)", optional=True))
-        self.addParameter(QgsProcessingParameterNumber("U_PERCENT", "Incertitude du stock (%)", QgsProcessingParameterNumber.Double, 0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("U_PERCENT", "Incertitude du stock (%)", QgsProcessingParameterNumber.Type.Double, 0, minValue=0))
         self.addParameter(QgsProcessingParameterString("METHOD", "Méthode / sources (texte libre)", "", optional=True))
 
     def processAlgorithm(self, parameters, context, feedback):
@@ -187,13 +187,13 @@ class EmissionReductions(CarbonAlgorithm):
                 "un registre.")
 
     def initAlgorithm(self, config=None):
-        self.addParameter(QgsProcessingParameterNumber("BASELINE", "Émissions du scénario de référence (t CO2e)", QgsProcessingParameterNumber.Double, 0))
-        self.addParameter(QgsProcessingParameterNumber("PROJECT_EM", "Émissions du projet (t CO2e)", QgsProcessingParameterNumber.Double, 0))
-        self.addParameter(QgsProcessingParameterNumber("REMOVALS", "Absorptions du projet (t CO2e)", QgsProcessingParameterNumber.Double, 0))
-        self.addParameter(QgsProcessingParameterNumber("LEAKAGE", "Taux de fuite (0-1)", QgsProcessingParameterNumber.Double, 0.1, minValue=0, maxValue=0.99))
-        self.addParameter(QgsProcessingParameterNumber("BUFFER", "Taux de réserve tampon (0-1)", QgsProcessingParameterNumber.Double, 0.2, minValue=0, maxValue=0.99))
-        self.addParameter(QgsProcessingParameterNumber("U_PERCENT", "Incertitude (%, IC 95 %)", QgsProcessingParameterNumber.Double, 15, minValue=0))
-        self.addParameter(QgsProcessingParameterNumber("U_TOL", "Incertitude tolérée sans déduction (%)", QgsProcessingParameterNumber.Double, 0, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("BASELINE", "Émissions du scénario de référence (t CO2e)", QgsProcessingParameterNumber.Type.Double, 0))
+        self.addParameter(QgsProcessingParameterNumber("PROJECT_EM", "Émissions du projet (t CO2e)", QgsProcessingParameterNumber.Type.Double, 0))
+        self.addParameter(QgsProcessingParameterNumber("REMOVALS", "Absorptions du projet (t CO2e)", QgsProcessingParameterNumber.Type.Double, 0))
+        self.addParameter(QgsProcessingParameterNumber("LEAKAGE", "Taux de fuite (0-1)", QgsProcessingParameterNumber.Type.Double, 0.1, minValue=0, maxValue=0.99))
+        self.addParameter(QgsProcessingParameterNumber("BUFFER", "Taux de réserve tampon (0-1)", QgsProcessingParameterNumber.Type.Double, 0.2, minValue=0, maxValue=0.99))
+        self.addParameter(QgsProcessingParameterNumber("U_PERCENT", "Incertitude (%, IC 95 %)", QgsProcessingParameterNumber.Type.Double, 15, minValue=0))
+        self.addParameter(QgsProcessingParameterNumber("U_TOL", "Incertitude tolérée sans déduction (%)", QgsProcessingParameterNumber.Type.Double, 0, minValue=0))
         self.addParameter(QgsProcessingParameterFile("PROJECT", "Fichier projet à mettre à jour (optionnel)", extension="json", optional=True))
         self.addParameter(QgsProcessingParameterFileDestination("REPORT", "Rapport HTML", "HTML (*.html)", optional=True))
 
